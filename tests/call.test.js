@@ -96,3 +96,19 @@ test('Calls · mobile relay variants, custom ICE selection and session renewal a
  assert.throws(()=>updateCall(r,'a',{session,heartbeat:true},91003),/stale/)
  assert.equal(activeCall(r,'a',91004),'3'.repeat(32))
 })
+
+test('Calls · invalid entries do not break independent relays or expose keys',async()=>{
+ const valid={urls:['turn:example.org:3478?transport=tcp','turns:example.org:443?transport=tcp'],sharedSecret:'only-in-fixture'}
+ const list=[null,{urls:'turns:bad@host:443'},{urls:'turn:a:0'},{urls:'turn:host:70000'},{urls:'stun:a:3478?transport=tcp'},{urls:'turn:t:443',sharedSecret:''},{urls:'turns:t:5349?transport=udp',sharedSecret:'bad'},valid]
+ const env={ICE_SERVERS_JSON:JSON.stringify(list)}
+ const [a,...rest]=await iceServers(env,'ab',1000)
+ assert.deepEqual(a.urls,valid.urls)
+ assert.equal(rest.length,0)
+ assert(!JSON.stringify(a).includes(valid.sharedSecret))
+ assert.notEqual(a.credential,(await iceServers(env,'ab',1000+3600000))[0].credential)
+ assert.notEqual(a.credential,(await iceServers(env,'cd',1000))[0].credential)
+ for(const raw of ['null','{}','not-json','[{"urls":"turn:missing.invalid:80"}]']){
+  const defaults=await iceServers({ICE_SERVERS_JSON:raw},'a',0)
+  assert(defaults.some(s=>String(s.urls).startsWith('stun:')))
+ }
+})

@@ -17,10 +17,10 @@ for (const migration of journal.entries) {
 const page=await mf.dispatchFetch('https://nardy.test/')
 const html=await page.text()
 assert.match(html,/VSEM Games/)
-assert.ok(html.includes('club.js?v=1.0.1'))
+assert.ok(html.includes('club.js?v=1.0.2'))
 const status=await mf.dispatchFetch('https://nardy.test/api/vsem')
-assert.equal((await status.json()).version,'1.0.1')
-for(const file of ['touch.png','icon-192.png','icon-512.png','club.js?v=1.0.1','club.css?v=1.0.1','local-worker.js?v=1.0.1']){
+assert.equal((await status.json()).version,'1.0.2')
+for(const file of ['touch.png','icon-192.png','icon-512.png','club.js?v=1.0.2','club.css?v=1.0.2','local-worker.js?v=1.0.2']){
  const asset=await mf.dispatchFetch('https://nardy.test/'+file)
  assert.equal(asset.status,200,file)
  assert.ok((await asset.arrayBuffer()).byteLength>300)

@@ -1,3 +1,4 @@
+import {waitMedia} from './wait-media.js'
 // Offline interoperability fixture. No camera or microphone is requested.
 import {chromium,webkit,firefox} from 'playwright'
 import {readFileSync} from 'node:fs'
@@ -62,7 +63,7 @@ try{
   page.setDefaultTimeout(18000)
   return page
  }))
- const check=(page,kind)=>page.waitForFunction(async k=>{
+ const check=(page,kind)=>waitMedia(page,async k=>{
   const pc=window.calls.find(c=>c.connectionState==='connected')
   const media=document.querySelector('.vc-peer:not(.me) '+k)
   if(!pc||!media||media.paused||media.currentTime<.25)return false

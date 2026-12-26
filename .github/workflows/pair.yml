@@ -1,0 +1,32 @@
+name: VSEM isolated peers
+on:
+  workflow_call:
+    secrets:
+      PAIR:
+        required: true
+permissions:
+  contents: read
+jobs:
+  call:
+    timeout-minutes: 9
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            seat: 0
+          - os: ubuntu-24.04-arm
+            seat: 1
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install chromium
+      - name: Voice and video on independent machines
+        env:
+          SEAT: ${{ matrix.seat }}
+          PAIR: ${{ secrets.PAIR }}
+        run: node tests/remote-peer.mjs

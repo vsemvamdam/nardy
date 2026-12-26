@@ -294,7 +294,7 @@ function setupUnlessInGame(r,id){
 }
 export async function handle(request,db,accountId=null,env={},now=Date.now()){
  const reply=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff'}})
- if(request.method==='GET')return reply({app:'VSEM Games',version:'1.0.1'})
+ if(request.method==='GET')return reply({app:'VSEM Games',version:'1.0.2'})
  const origin=request.headers.get('origin')
  if(request.method!=='POST'||origin&&origin!==new URL(request.url).origin||!request.headers.get('content-type')?.startsWith('application/json'))return reply({error:'denied'},403)
  try{
