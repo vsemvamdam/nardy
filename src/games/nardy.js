@@ -195,15 +195,23 @@ export function bot(s,level,rng=Math.random,budgetMs=100){
   if(s.phase==='offer')return choices[Number(level>1&&score(s,p)<-Math.max(12,race(s,p)*.26))]
   if(s.phase==='roll')return choices[Number(level>=2&&s.target-s.score[p]>s.cube&&score(s,p)>Math.max(10,race(s,p)*.24))]
   if(level===1)return choices[Math.floor(rng()*choices.length)]
-  const fast=budgetMs<=1,noise=[0,0,11,s.variant==='long'?13:16,4.5,1.3,0][level]
+  const fast=budgetMs<=1,noise=[0,0,11,s.variant==='long'?9.4:11,4.5,1.3,0][level]
   let nodes=fast?[0,0,0,0,15,55,164][level]:[0,0,0,0,500,3000,30000][level]
   const stop=()=>{if(!fast&&!(nodes%8)&&Date.now()-started>=budgetMs)nodes=0;return --nodes<0}
   const rows=choices.map(m=>{
     const st=raw(s,m)
-    const value=level===2?-race(st,p)+st.off[p]*4+st.bar[1-p]*9+(m.from===0?4:0)+(m.to!==24&&count(st,p,m.to)===1&&st.variant==='long'?2:0):score(st,p)
+    let value=score(st,p)
+    if(level===2){
+      value=-race(st,p)+st.off[p]*4+(m.from===0?4:0)
+      if(st.variant==='short'){
+        // Prefer making safe points to trading exposed checkers forever.
+        value+=st.bar[1-p]*4
+        for(let j=0;j<24;j++)if(count(st,p,j)===1)value-=3+j*.11
+      }else if(m.to!==24&&count(st,p,m.to)===1)value+=2
+    }
     return {m,st,v:value+rng()*noise}
   }).sort((a,b)=>b.v-a.v)
-  if(level===3&&rng()<(s.variant==='long'?.19:.3))return rows[Math.floor(rng()*rows.length)].m
+  if(level===3&&rng()<(s.variant==='long'?.11:.18))return rows[Math.floor(rng()*rows.length)].m
   if(level<=3||rows[0].v>=1e6)return rows[0].m
   if(level<6&&rng()<(level===4?.145:.055))return rows[Math.floor(rng()*rows.length)].m
   const top=rows.slice(0,fast?3:level+1)

@@ -29,7 +29,7 @@ const index=x=>(8-Number(x[1]))*8+'abcdefgh'.indexOf(x[0])
 // Format SAN once, when the move is committed. The public API validates it again.
 const action=m=>m.promotion?{from:square(m.from),to:square(m.to),promotion:m.promotion}:{from:square(m.from),to:square(m.to)}
 export function legal(s) {
-  return s.winner===null?new Chess(s.fen)._moves().map(action):[]
+  return s.winner===null?(/** @type {import('../search').RawBoard} */ (/** @type {unknown} */ (new Chess(s.fen))))._moves().map(action):[]
 }
 export function apply(s,a) {
   if(s.winner!==null||!a||!['from','to'].every(k=>typeof a[k]==='string'&&/^[a-h][1-8]$/.test(a[k]))||
@@ -61,7 +61,10 @@ export function pgn(s) {
     s.history.map((m,i)=>(i%2?'':(i/2+1)+'. ')+m).concat(result).join(' ')+'\n'
 }
 const limit=Symbol('deadline')
-class BoundedSearch extends Search {
+const RuntimeSearch=/** @type {typeof import('../search').SearchAdapter} */ (/** @type {unknown} */ (Search))
+class BoundedSearch extends RuntimeSearch {
+  end=Infinity
+  maxNodes=Infinity
   tick(){
     if(this.nodesSearched>=this.maxNodes||(!(this.nodesSearched%32)&&Date.now()>=this.end))throw limit
   }
@@ -91,7 +94,7 @@ function quick(c,m,l,rng,lone) {
   return v+rng()*[0,0,165,125,44,8,0][l]
 }
 export function bot(s,level,rng=Math.random,budgetMs=100){
-  const start=Date.now(), c=new Chess(s.fen), moves=c._moves()
+  const start=Date.now(), c=/** @type {import('../search').RawBoard} */ (/** @type {unknown} */ (new Chess(s.fen))), moves=c._moves()
   if(level===1||moves.length===1)return action(moves[Math.floor(rng()*moves.length)])
   // For tiny reproducible tournaments keep a deterministic node quota per level.
   const lone=!c._board.some(p=>p&&p.color!==c.turn()&&p.type!=='k')

@@ -1,0 +1,423 @@
+{
+  "seed": 740313,
+  "pairs": 4000,
+  "closePairs": 16000,
+  "stackBB": 50,
+  "budgetMs": 1,
+  "results": [
+    {
+      "variant": "holdem",
+      "a": 2,
+      "b": 1,
+      "hands": 8000,
+      "bb100": {
+        "mean": 214.9,
+        "ci95": [
+          164.912,
+          264.888
+        ]
+      },
+      "score": {
+        "mean": 0.483,
+        "ci95": [
+          0.475,
+          0.492
+        ]
+      },
+      "decisions": 41861,
+      "msPerDecision": 0.001,
+      "invalid": 0
+    },
+    {
+      "variant": "holdem",
+      "a": 3,
+      "b": 2,
+      "hands": 8000,
+      "bb100": {
+        "mean": 137.813,
+        "ci95": [
+          105.058,
+          170.567
+        ]
+      },
+      "score": {
+        "mean": 0.505,
+        "ci95": [
+          0.5,
+          0.509
+        ]
+      },
+      "decisions": 65181,
+      "msPerDecision": 0.008,
+      "invalid": 0
+    },
+    {
+      "variant": "holdem",
+      "a": 4,
+      "b": 3,
+      "hands": 8000,
+      "bb100": {
+        "mean": 135.563,
+        "ci95": [
+          105.53,
+          165.595
+        ]
+      },
+      "score": {
+        "mean": 0.474,
+        "ci95": [
+          0.469,
+          0.48
+        ]
+      },
+      "decisions": 58825,
+      "msPerDecision": 0.018,
+      "invalid": 0
+    },
+    {
+      "variant": "holdem",
+      "a": 5,
+      "b": 4,
+      "hands": 32000,
+      "bb100": {
+        "mean": 19.953,
+        "ci95": [
+          6.56,
+          33.346
+        ]
+      },
+      "score": {
+        "mean": 0.519,
+        "ci95": [
+          0.517,
+          0.522
+        ]
+      },
+      "decisions": 242697,
+      "msPerDecision": 0.013,
+      "invalid": 0
+    },
+    {
+      "variant": "holdem",
+      "a": 6,
+      "b": 5,
+      "hands": 8000,
+      "bb100": {
+        "mean": 67.9,
+        "ci95": [
+          46.235,
+          89.565
+        ]
+      },
+      "score": {
+        "mean": 0.497,
+        "ci95": [
+          0.492,
+          0.501
+        ]
+      },
+      "decisions": 63713,
+      "msPerDecision": 0.065,
+      "invalid": 0
+    },
+    {
+      "variant": "holdem",
+      "a": 6,
+      "b": 4,
+      "hands": 8000,
+      "bb100": {
+        "mean": 74.181,
+        "ci95": [
+          48.995,
+          99.367
+        ]
+      },
+      "score": {
+        "mean": 0.515,
+        "ci95": [
+          0.509,
+          0.52
+        ]
+      },
+      "decisions": 61329,
+      "msPerDecision": 0.053,
+      "invalid": 0
+    },
+    {
+      "variant": "holdem",
+      "a": 6,
+      "b": 3,
+      "hands": 8000,
+      "bb100": {
+        "mean": 227.419,
+        "ci95": [
+          197.796,
+          257.041
+        ]
+      },
+      "score": {
+        "mean": 0.474,
+        "ci95": [
+          0.468,
+          0.48
+        ]
+      },
+      "decisions": 63610,
+      "msPerDecision": 0.051,
+      "invalid": 0
+    },
+    {
+      "variant": "holdem",
+      "a": 6,
+      "b": 2,
+      "hands": 8000,
+      "bb100": {
+        "mean": 366.506,
+        "ci95": [
+          340.709,
+          392.303
+        ]
+      },
+      "score": {
+        "mean": 0.515,
+        "ci95": [
+          0.511,
+          0.52
+        ]
+      },
+      "decisions": 69730,
+      "msPerDecision": 0.044,
+      "invalid": 0
+    },
+    {
+      "variant": "holdem",
+      "a": 6,
+      "b": 1,
+      "hands": 8000,
+      "bb100": {
+        "mean": 448.544,
+        "ci95": [
+          403.486,
+          493.602
+        ]
+      },
+      "score": {
+        "mean": 0.409,
+        "ci95": [
+          0.399,
+          0.419
+        ]
+      },
+      "decisions": 40690,
+      "msPerDecision": 0.056,
+      "invalid": 0
+    },
+    {
+      "variant": "omaha",
+      "a": 2,
+      "b": 1,
+      "hands": 8000,
+      "bb100": {
+        "mean": 172.188,
+        "ci95": [
+          123.253,
+          221.122
+        ]
+      },
+      "score": {
+        "mean": 0.593,
+        "ci95": [
+          0.585,
+          0.6
+        ]
+      },
+      "decisions": 45449,
+      "msPerDecision": 0.003,
+      "invalid": 0
+    },
+    {
+      "variant": "omaha",
+      "a": 3,
+      "b": 2,
+      "hands": 8000,
+      "bb100": {
+        "mean": 288.313,
+        "ci95": [
+          251.226,
+          325.399
+        ]
+      },
+      "score": {
+        "mean": 0.478,
+        "ci95": [
+          0.474,
+          0.482
+        ]
+      },
+      "decisions": 68712,
+      "msPerDecision": 0.055,
+      "invalid": 0
+    },
+    {
+      "variant": "omaha",
+      "a": 4,
+      "b": 3,
+      "hands": 8000,
+      "bb100": {
+        "mean": 73.206,
+        "ci95": [
+          42.727,
+          103.686
+        ]
+      },
+      "score": {
+        "mean": 0.464,
+        "ci95": [
+          0.458,
+          0.469
+        ]
+      },
+      "decisions": 60048,
+      "msPerDecision": 0.132,
+      "invalid": 0
+    },
+    {
+      "variant": "omaha",
+      "a": 5,
+      "b": 4,
+      "hands": 32000,
+      "bb100": {
+        "mean": 14.889,
+        "ci95": [
+          1.477,
+          28.301
+        ]
+      },
+      "score": {
+        "mean": 0.517,
+        "ci95": [
+          0.514,
+          0.519
+        ]
+      },
+      "decisions": 252531,
+      "msPerDecision": 0.085,
+      "invalid": 0
+    },
+    {
+      "variant": "omaha",
+      "a": 6,
+      "b": 5,
+      "hands": 8000,
+      "bb100": {
+        "mean": 78.031,
+        "ci95": [
+          55.821,
+          100.241
+        ]
+      },
+      "score": {
+        "mean": 0.503,
+        "ci95": [
+          0.499,
+          0.508
+        ]
+      },
+      "decisions": 66345,
+      "msPerDecision": 0.467,
+      "invalid": 0
+    },
+    {
+      "variant": "omaha",
+      "a": 6,
+      "b": 4,
+      "hands": 8000,
+      "bb100": {
+        "mean": 74.438,
+        "ci95": [
+          49.376,
+          99.499
+        ]
+      },
+      "score": {
+        "mean": 0.517,
+        "ci95": [
+          0.512,
+          0.523
+        ]
+      },
+      "decisions": 63966,
+      "msPerDecision": 0.37,
+      "invalid": 0
+    },
+    {
+      "variant": "omaha",
+      "a": 6,
+      "b": 3,
+      "hands": 8000,
+      "bb100": {
+        "mean": 221.869,
+        "ci95": [
+          190.995,
+          252.743
+        ]
+      },
+      "score": {
+        "mean": 0.477,
+        "ci95": [
+          0.472,
+          0.483
+        ]
+      },
+      "decisions": 65562,
+      "msPerDecision": 0.354,
+      "invalid": 0
+    },
+    {
+      "variant": "omaha",
+      "a": 6,
+      "b": 2,
+      "hands": 8000,
+      "bb100": {
+        "mean": 589.956,
+        "ci95": [
+          559.263,
+          620.649
+        ]
+      },
+      "score": {
+        "mean": 0.496,
+        "ci95": [
+          0.492,
+          0.499
+        ]
+      },
+      "decisions": 75574,
+      "msPerDecision": 0.347,
+      "invalid": 0
+    },
+    {
+      "variant": "omaha",
+      "a": 6,
+      "b": 1,
+      "hands": 8000,
+      "bb100": {
+        "mean": 430.244,
+        "ci95": [
+          384.906,
+          475.581
+        ]
+      },
+      "score": {
+        "mean": 0.405,
+        "ci95": [
+          0.395,
+          0.414
+        ]
+      },
+      "decisions": 42712,
+      "msPerDecision": 0.414,
+      "invalid": 0
+    }
+  ]
+}

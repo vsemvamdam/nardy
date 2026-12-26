@@ -28,7 +28,7 @@ border:2px solid #ad7849;box-shadow:inset 0 0 0 2px #321807a8,inset 0 0 0 3px #e
 `
 const style=`
 .vg-grid{display:grid;grid-template-columns:repeat(var(--size),1fr);grid-template-rows:repeat(var(--size),1fr);aspect-ratio:1;width:min(100%,62dvh,650px);margin:auto;padding:clamp(9px,1.8vmin,16px);container-type:inline-size}
-.vg-grid button.vg-cell{background:repeating-linear-gradient(176deg,transparent 0 2px,#00000006 3px 4px,transparent 5px 10px),linear-gradient(116deg,#fff1,#8044100c,#0001),var(--ivory)}
+.vg-grid button.vg-cell{grid-template-columns:100%;grid-template-rows:100%;background:repeating-linear-gradient(176deg,transparent 0 2px,#00000006 3px 4px,transparent 5px 10px),linear-gradient(116deg,#fff1,#8044100c,#0001),var(--ivory)}
 .vg-grid button.vg-cell.shade{background-color:var(--rosewood)}
 .vg-grid button.vg-cell.last{box-shadow:inset 0 0 0 20vmin #ffe74e59}
 .vg-grid button.vg-cell.pick{box-shadow:inset 0 0 0 20vmin #2af5c482,inset 0 0 0 2px #65ffcb}
@@ -40,6 +40,7 @@ const style=`
 .vg-cell small{position:absolute;bottom:3%;right:5%;color:#42210e;font:700 clamp(9px,2.25cqi,14px)/1 system-ui;pointer-events:none}
 .vg-cell.shade small{color:#fff3cf}
 .vg-cell small.rank{left:4%;right:auto;top:4%;bottom:auto}
+.vg-grid button.vg-cell>.vg-man{position:absolute;inset:10%;width:80%;height:80%}
 .vg-cell .vg-man svg{position:absolute;inset:16%;width:68%;height:68%;filter:drop-shadow(0 1px 1px #34170180)}
 .vg-piece{position:absolute;inset:3%;width:94%;height:94%;filter:drop-shadow(0 2px 1px #0007);pointer-events:none}
 .vg-track{position:absolute;inset:clamp(9px,1.8vmin,16px);width:calc(100% - 2 * clamp(9px,1.8vmin,16px));aspect-ratio:1;pointer-events:none;z-index:2}
