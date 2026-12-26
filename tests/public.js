@@ -22,7 +22,7 @@ try{
  await a.waitForSelector('#game-nardy')
  assert(a.url().startsWith(main))
  assert.equal(await a.locator('.tile').count(),8)
- assert.equal((await a.request.get(main+'api/vsem').then(r=>r.json())).version,'1.0.1')
+ assert.equal((await a.request.get(main+'api/vsem').then(r=>r.json())).version,'1.0.2')
  assert((await a.title()).includes('VSEM Games'))
  await a.screenshot({path:dir+'/home.png',fullPage:true})
  await a.setViewportSize({width:390,height:844})

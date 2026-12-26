@@ -26,7 +26,7 @@ function home(){
  '</nav><div class="user">'+btn('lang',T('RU','EN'),'bare','world')+btn('profile',avatar()+'<span class="clip">'+esc(pref.name)+'</span>','profilebtn')+'</div></div></header>'+
  '<main class="lobby"><section class="intro"><h1>'+T('Все за <em>одним</em> столом','All at <em>one</em> table')+'</h1><div class="row">'+(last?btn('resume',T('Продолжить','Resume'),'','play'):'')+btn('join',T('Войти по коду','Join by code'),'','key')+btn('create',T('Создать стол','Create table'),'primary','plus')+'</div></section>'+
  '<div class="tiles">'+ids.map(id=>{const [a,b]=games[id].seats;return '<button class="tile" id="game-'+id+'"><span class="capacity">'+icon('group')+(a===b?a:a+'–'+b)+'</span><span class="illustration">'+art(id)+'</span><span class="serif">'+gameName(id)+'</span><small>'+tr(subjects[id])+'</small></button>'}).join('')+'</div>'+
- '<footer><a href="/?legacy=1">'+T('Нарды 3D','3D Nardy')+'</a>'+(legacy?'<a href="/?room='+encodeURIComponent(legacy)+'">'+T('Старая партия','Previous game')+'</a>':'')+' · <a href="/licenses.txt">VSEM Games 1.0.1</a> · '+T('Бесплатная игра','Free play')+'</footer></main>'
+ '<footer><a href="/?legacy=1">'+T('Нарды 3D','3D Nardy')+'</a>'+(legacy?'<a href="/?room='+encodeURIComponent(legacy)+'">'+T('Старая партия','Previous game')+'</a>':'')+' · <a href="/licenses.txt">VSEM Games 1.0.2</a> · '+T('Бесплатная игра','Free play')+'</footer></main>'
  ids.forEach(id=>on('game-'+id,()=>setup(id)))
  window.scrollTo(0,0)
  $('profile').setAttribute('aria-label',T('Мой профиль','Profile'))

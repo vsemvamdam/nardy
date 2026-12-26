@@ -37,6 +37,7 @@ jobs:
         run: |
           npm install --prefix .cache/ice --ignore-scripts node-turn@0.0.6
           PEERS=2 node tests/rtc-stage.js
+          MOBILE=1 node tests/rtc-stage.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -48,8 +49,8 @@ jobs:
             dist
 
   published-entry:
-    # Check both public origins after the 1.0.1 merge, or via manual dispatch.
-    if: github.ref == 'refs/heads/main' && (github.event.before == '3331bc833c73fbf58f65e3da948b33fc10213235' || github.event_name == 'workflow_dispatch')
+    # Check both public origins after the 1.0.2 merge, or via manual dispatch.
+    if: github.ref == 'refs/heads/main' && (github.event.before == '9107c6b3b3dd9e4a0712a02476854e27ea314e6b' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -63,7 +64,7 @@ jobs:
       - name: Wait for Pages propagation
         run: |
           for attempt in {1..40}; do
-            if curl -fsSL --max-time 8 https://vsemvamdam.github.io/nardy/ | grep -q 'content="1.0.1"' && curl -fsSL --max-time 8 https://nardy-video-chef.ichefi.chatgpt.site/api/vsem | grep -q '1.0.1'; then exit 0; fi
+            if curl -fsSL --max-time 8 https://vsemvamdam.github.io/nardy/ | grep -q 'content="1.0.2"' && curl -fsSL --max-time 8 https://nardy-video-chef.ichefi.chatgpt.site/api/vsem | grep -q '1.0.2'; then exit 0; fi
             sleep 8
           done
           exit 1
@@ -71,3 +72,31 @@ jobs:
         run: ENTRY=pages SHOTS=live-check node tests/public.js
       - name: Verify live voice and two-way camera with synthetic sources
         run: node tests/live-call.js
+
+  real-coturn:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm install --prefix .cache/ice --ignore-scripts node-turn@0.0.6
+      - run: npx playwright install chromium
+      - run: bash hosting/turn/verify.sh
+
+  prepare-network:
+    needs: published-entry
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      pair: ${{ steps.create.outputs.pair }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: create
+        run: node tests/remote-prepare.mjs
+  independent-clients:
+    needs: prepare-network
+    uses: ./.github/workflows/pair.yml
+    secrets:
+      PAIR: ${{ needs.prepare-network.outputs.pair }}

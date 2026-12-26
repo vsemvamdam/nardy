@@ -103,7 +103,7 @@ const callbacks=new Map()
 let worker
 export function local(op,data={}){
  if(!worker){
-  worker=new Worker('/local-worker.js?v=1.0.1',{type:'module'})
+  worker=new Worker('/local-worker.js?v=1.0.2',{type:'module'})
   worker.onmessage=({data:d})=>{let job=callbacks.get(d.key);callbacks.delete(d.key);if(job)d.error?job.reject(Error(d.error)):job.resolve(d.result)}
   worker.onerror=()=>{for(let x of callbacks.values())x.reject(Error('worker'));callbacks.clear();worker.terminate();worker=null}
  }
