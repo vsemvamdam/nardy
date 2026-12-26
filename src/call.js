@@ -7,6 +7,13 @@ export function activeCall(r,id,now){
  const member=r.members[id]
  return member?.call && (r.callSeats||r.seats).includes(id) && now-member.callAt<ttl ? member.call : null
 }
+function validIceUrl(url){
+ if(typeof url!=='string')return false
+ const m=/^(stun|turn|turns):([a-z0-9.-]+|\[[a-f0-9:]+\])(?::([0-9]{1,5}))?(?:\?transport=(tcp|udp))?$/i.exec(url)
+ if(!m||m[3]&&(+m[3]<1||+m[3]>65535))return false
+ if(m[1].toLowerCase()==='stun'&&m[4])return false
+ return !(m[1].toLowerCase()==='turns'&&m[4]?.toLowerCase()==='udp')
+}
 export async function iceServers(env,id,now){
  if(!env.ICE_SERVERS_JSON&&env.defaultIce){
   // Keep the existing provider and its short-lived credentials. Offer both
@@ -15,14 +22,27 @@ export async function iceServers(env,id,now){
   return (await env.defaultIce()).map(server=>{
    const urls=[].concat(server.urls)
    if(!urls.includes('turn:'+relay+':80'))return server
-   return {...server,urls:[...new Set([...urls,'turn:'+relay+':443','turns:'+relay+':443?transport=tcp'])]}
+   return {...server,urls:[...new Set([...urls,'turn:'+relay+':443','turn:'+relay+':80?transport=tcp','turns:'+relay+':443?transport=tcp'])]}
   })
  }
- const config=env.ICE_SERVERS_JSON?JSON.parse(env.ICE_SERVERS_JSON):[{urls:'stun:stun.cloudflare.com:3478'}]
- check(Array.isArray(config))
- return Promise.all(config.map(async server=>{
+ // A stale URL or incomplete secret must not prevent an otherwise usable
+ // direct call. Each deployment may provide multiple independent relays.
+ const direct=[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}]
+ if(!env.ICE_SERVERS_JSON)return direct
+ let config
+ try{config=JSON.parse(env.ICE_SERVERS_JSON)}catch{return direct}
+ if(!Array.isArray(config))return direct
+ const accepted=config.filter(s=>{
+  if(!s||typeof s!=='object')return false
+  const urls=[].concat(s.urls)
+  if(!urls.length||!urls.every(validIceUrl))return false
+  if(!urls.some(u=>/^turns?:/i.test(u)))return !s.sharedSecret
+  return s.sharedSecret!==undefined?typeof s.sharedSecret==='string'&&s.sharedSecret.length>0:typeof s.username==='string'&&s.username&&typeof s.credential==='string'&&s.credential
+ })
+ if(!accepted.length)return direct
+ return Promise.all(accepted.map(async server=>{
   const {urls,sharedSecret}=server
-  check([].concat(urls).every(url=>typeof url==='string'&&/^(stun|turn|turns):[^@\s]+$/i.test(url)))
+  if([].concat(urls).every(u=>/^stun:/i.test(u)))return {urls}
   if(!sharedSecret)return {urls,username:server.username,credential:server.credential}
   const enc=new TextEncoder()
   const key=await crypto.subtle.importKey('raw',enc.encode(sharedSecret),{name:'HMAC',hash:'SHA-1'},false,['sign'])
