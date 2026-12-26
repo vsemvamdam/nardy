@@ -1,2 +1,10 @@
 node_modules/
 dev/dist/
+/dist/
+/.state/
+*.local
+.env
+playwright-report/
+test-results/
+.cache/
+*.log
