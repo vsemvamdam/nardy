@@ -154,7 +154,9 @@ function solve(s,actions,unknown,level,budgetMs){
   const expired=()=>nodes>=limit||(!quick&&Date.now()>=stop)
   function search(x,d,alpha,beta){
     nodes++
-    if(x.winner!==null)return x.winner===me?500+d:x.winner===-1?0:-500-d
+    // The first player out is the displayed winner, but everyone who
+    // empties their hand escapes the last-place loss, even after seat 3+.
+    if(x.winner!==null)return x.winner===-1?0:x.winners.includes(me)?500+d:-500-d
     if(!d||expired()){
       const v=i=>x.hands[i].reduce((p,c)=>p+1.8-weight(c,x.trump)/20,0)
       return v(other)-v(me)+(x.def===me?-1:1)*.75

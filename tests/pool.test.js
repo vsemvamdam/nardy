@@ -58,6 +58,21 @@ test('Pool · assignment, eight after clearance, premature eight',()=>{
  assert.deepEqual(s.groups,[1,2])
  assert.equal(s.turn,0)
 })
+test('Pool · open table with all other balls gone allows a clean eight',()=>{
+ const s=g.create()
+ s.shots=4
+ s.balls=[ball(0,500,280),ball(8,500,100)]
+ g.apply(s,cue(-Math.PI/2,45))
+ assert.equal(s.last.foul,null)
+ assert.equal(s.winner,0)
+})
+test('Pool · a glancing break and follow-up do not leave stationary balls overlapping',()=>{
+ const s=g.create()
+ g.apply(s,cue(.020873005298199132,94.48308025859296))
+ g.apply(s,cue(-2.465720841696992,46.06868598903314))
+ for(const b of s.balls)for(const c of s.balls)if(c.id!==b.id)
+   assert.ok(Math.hypot(c.x-b.x,c.y-b.y)>=27.99999)
+})
 test('Pyramid · foul, penalty choice and result at eight',()=>{
  const s=g.create({variant:'pyramid'})
  s.shots=5
@@ -102,6 +117,7 @@ for(const variant of Object.keys(g.variants)){
     if(variant==='pyramid')assert.equal(s.balls.length+s.score[0]+s.score[1],16)
     else assert.equal(s.balls.length,prior-s.last.pots.filter(id=>id && (id!==8 || s.shots!==1)).length)
     assert(s.balls.every(b=>b.x>=14&&b.x<=986&&b.y>=14&&b.y<=486))
+    for(const b of s.balls)for(const c of s.balls)if(c.id>b.id)assert.ok(Math.hypot(c.x-b.x,c.y-b.y)>=27.99999)
     assert(s.shots<500)
    }
    assert([0,1,-1].includes(s.winner))

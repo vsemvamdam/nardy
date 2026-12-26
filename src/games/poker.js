@@ -15,8 +15,8 @@ export function options(variant,lang){
 export function rules(v,lang){
   const t=local(lang)
   return (v==='omaha'?t('Омаха хай. Четыре закрытые карты. Для комбинации обязательны ровно две свои и три общие. ','Omaha High. Four hole cards. Use exactly two hole cards and three community cards. '):t('Холдем. Две закрытые карты. Выберите лучшие пять из семи, можно играть доску. ','Hold’em. Two hole cards. Make the best five of seven, including playing the board. '))+
-  t('Безлимитная игра. До флопа первым ходит игрок после большого блайнда, затем каждый круг начинает первый активный после дилера D. Вдвоём дилер ставит малый блайнд. Минимальное повышение равно последнему полному повышению. Короткий олл-ин сам по себе не возобновляет право повышать. По времени — чек или пас. На вскрытии сравниваются старшая карта, пара, две пары, тройка, стрит, флеш, фулл-хаус, каре, стрит-флеш. Каждый банк делят только его участники, нечётная фишка идёт первому победителю после D. В свободной игре вне раздачи можно бесплатно восстановить стек. Побеждает лучший чистый результат за выбранное число раздач. Турнир идёт до одного оставшегося игрока с удвоением блайндов. Все фишки виртуальные, без денежной ценности.',
-    'No limit. Action starts after the big blind before the flop and after the dealer D on later streets. Heads-up D posts the small blind. Minimum raise is the last full increment. A short all-in alone does not reopen betting. Timeout checks or folds. Hands from low to high are high card, pair, two pair, trips, straight, flush, full house, quads and straight flush. Only eligible players share each pot, odd chips go clockwise after D. In free play top up for free between hands. Best net result after the selected hands wins. In tournaments blinds double until one player remains. Virtual chips have no monetary value.')
+  t('Безлимитная игра. До флопа первым ходит игрок после большого блайнда, затем каждый круг начинает первый активный после дилера D. Вдвоём дилер ставит малый блайнд. Минимальное повышение равно последнему полному повышению. Короткий олл-ин сам по себе не возобновляет право повышать. По времени — чек или пас. Кнопка «Сдаться» сбрасывает карты даже после олл-ина и завершает участие в матче. На вскрытии сравниваются старшая карта, пара, две пары, тройка, стрит, флеш, фулл-хаус, каре, стрит-флеш. Каждый банк делят только его участники, нечётная фишка идёт первому победителю после D. В свободной игре вне раздачи можно бесплатно восстановить стек. Побеждает лучший чистый результат за выбранное число раздач. Турнир идёт до одного оставшегося игрока с удвоением блайндов. Все фишки виртуальные, без денежной ценности.',
+    'No limit. Action starts after the big blind before the flop and after the dealer D on later streets. Heads-up D posts the small blind. Minimum raise is the last full increment. A short all-in alone does not reopen betting. Timeout checks or folds. Resigning folds the hand even after an all-in and ends your participation in the match. Hands from low to high are high card, pair, two pair, trips, straight, flush, full house, quads and straight flush. Only eligible players share each pot, odd chips go clockwise after D. In free play top up for free between hands. Best net result after the selected hands wins. In tournaments blinds double until one player remains. Virtual chips have no monetary value.')
 }
 
 const handsRu=['Старшая карта','Пара','Две пары','Тройка','Стрит','Флеш','Фулл-хаус','Каре','Стрит-флеш']
@@ -99,7 +99,13 @@ export function create(o={},rng=Math.random){
   return deal(s,rng)
 }
 function deal(s,rng){
-  if(s.hand)s.dealer=advance(s,s.dealer)
+  if(s.hand){
+    // In heads-up play the button is also the small blind. Rotate the big
+    // blind first so the last big blind never has to post twice in a row
+    // when the previous dealer or small blind has been eliminated.
+    const headsUp=indices(s).filter(i=>!s.left[i]&&s.stacks[i]>0).length===2
+    s.dealer=headsUp?advance(s,advance(s,s.bbSeat)):advance(s,s.dealer)
+  }
   s.hand++
   const deck=shuffle(list(52),rng)
   s.phase='play'
@@ -251,7 +257,9 @@ export function leave(s,i,rng=Math.random){
   s.left[i]=true
   if(!s.eliminated.includes(i))s.eliminated.push(i)
   if(s.phase==='break')return nextHand(s,rng)
-  if(s.stacks[i]>0)s.folded[i]=true
+  // A deliberate match resignation (unlike a disconnect) releases the
+  // player's claim to every pot even if they have no chips left to act.
+  s.folded[i]=true
   return proceed(s,(s.turn+s.n-1)%s.n)
 }
 

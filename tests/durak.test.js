@@ -68,6 +68,14 @@ test('Attackers draw before defender. The visible trump stays public.',()=>{
   assert.ok([42,43,44,45,46].every(c=>s.hands[0].includes(c)))
   assert.ok(s.hands[1].includes(51));assert.deepEqual(s.known[1],[51])
 })
+test('A player already out does not turn the remaining bot’s win into a loss',()=>{
+  const duel=fixture([[44,21],[18,42,23]],'throw')
+  const three=fixture([[44,21],[18,42,23],[]],'throw')
+  three.out=[2]
+  const choice=s=>g.bot(g.view(s,0),6,()=>.5,1)
+  assert.deepEqual(choice(duel),{type:'attack',c:44})
+  assert.deepEqual(choice(three),choice(duel))
+})
 test('Leaving defender and leaving lead preserve a playable turn',()=>{
   const s=fixture([[16,23],[17,30],[21,26]])
   play(s,'attack',16)
