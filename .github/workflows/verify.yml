@@ -1,0 +1,39 @@
+name: VSEM Games
+on:
+  push:
+    branches: [main, vsem/platform]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm --prefix dev install --no-package-lock && npm --prefix dev test
+      - run: npm run lint && npm run check && npm test && npm run build
+      - run: node tests/matrix.js
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Test temporary server
+        run: |
+          VSEM_DB=:memory: node local.js &
+          until curl --silent --fail http://127.0.0.1:4173/api/vsem; do sleep 1; done
+          SHOTS=test-results node tests/ui.js
+          node tests/multiplayer.js
+          node tests/evening.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vsem-validation
+          path: |
+            docs/matrix.json
+            docs/MULTI.md
+            test-results
+            dist
+
