@@ -3,7 +3,7 @@ import {readFileSync,mkdirSync} from 'node:fs'
 import {handle} from './src/server.js'
 import {sqlite} from './src/sqlite.js'
 mkdirSync('.state',{recursive:true})
-const db=sqlite('.state/vsem.sqlite')
+const db=sqlite(process.env.VSEM_DB||'.state/vsem.sqlite')
 const port=+(process.env.PORT||4173)
 createServer(async(req,res)=>{
  try{

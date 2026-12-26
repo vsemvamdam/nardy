@@ -21,10 +21,12 @@ async function processMessage({op,data:d}){
  if(op==='frame'){
   const f=await get(d.match+'/'+d.seq)
   if(!f) throw Error('missing')
-  return frame(f,f.config.bots[d.seat]?-1:d.seat)
+  const seat=Number.isInteger(d.seat)&&d.seat>=0&&d.seat<f.seats.length&&!f.config.bots[d.seat]&&(!f.solo||d.seat===0)?d.seat:-1
+  return frame(f,seat)
  }
  let r=await get('current'),now=Date.now(),write=false
  if(op==='new'||op==='rematch'){
+  if(op==='rematch'&&(!r||r.state.winner===null||r.match!==d.match||r.seq!==d.seq))throw Error('stale')
   if(op==='new'){
    const c=config(d.id,d.opts,d.bots)
    r={config:c,names:d.names,seats:d.names.map((_,i)=>i),solo:d.solo,training:d.training}
@@ -38,7 +40,7 @@ async function processMessage({op,data:d}){
  }
  if(write)await save(r)
  const seat=seatFor(r)
- return {...visible(r,seat,now),solo:r.solo,training:r.training,pass:!r.solo&&secret(r.config.id)&&!r.config.bots[seat]}
+ return {...visible(r,seat,now),solo:r.solo,training:r.training,pass:seat>=0&&!r.solo&&secret(r.config.id)&&!r.config.bots[seat]&&r.state.winner===null}
 }
 let queue=Promise.resolve()
 onmessage=e=>{queue=queue.then(async()=>{

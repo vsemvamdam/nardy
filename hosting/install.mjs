@@ -21,3 +21,4 @@ if(!code.includes('clubHTML')){
     let binding =`)
  fs.writeFileSync(worker,code)
 }
+fs.copyFileSync('hosting/server.d.mts',path.join(dest,'server.d.mts'))

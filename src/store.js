@@ -14,6 +14,14 @@ export async function atomic(db,fn){
     return val
    },
    put(key,val){cache.set(key,val);writes.set(key,val)},
+   async leaderboard(score){
+    // Rank before LIMIT, so a player is never omitted because of their id.
+    const sql="SELECT json_extract(p.v,'$.name') AS name, rating.value AS score "+
+      "FROM vsem p, json_each(p.v,'$.ratings') rating "+
+      "WHERE p.k>='p/' AND p.k<'p/~' AND json_extract(p.v,'$.private')=0 AND rating.key=? "+
+      "ORDER BY rating.value DESC,p.k LIMIT 100"
+    return (await db.prepare(sql).bind(score).all()).results
+   },
    async list(prefix){
     return (await db.prepare('SELECT v FROM vsem WHERE k>=? AND k<? ORDER BY k LIMIT 500').bind(prefix,prefix+'~').all()).results.map(r=>JSON.parse(r.v))
    }
