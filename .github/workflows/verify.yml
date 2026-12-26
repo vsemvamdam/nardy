@@ -49,7 +49,7 @@ jobs:
 
   published-entry:
     # Check both public origins after the 1.0.1 merge, or via manual dispatch.
-    if: github.ref == 'refs/heads/main' && (github.event.before == '7642cd9ca4761ecc3612e49618a2a3ddb7f6c021' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main' && (github.event.before == '3331bc833c73fbf58f65e3da948b33fc10213235' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
