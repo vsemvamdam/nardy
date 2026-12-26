@@ -62,3 +62,33 @@ test('Draughts · quiet king draw and repetition',()=>{
  }
  assert.equal(p.reason,'repeat')
 })
+
+test('Draughts · switching from two kings versus one to one each restarts the five-move limit',()=>{
+ const s=pos('russian',{c3:2,d4:-2,f8:-2})
+ Object.assign(s,{limit:5,elapsed:4})
+ const next=g.apply(s,g.legal(s).find(m=>g.label(m)==='c3×e5'))
+ assert.equal(next.limit,5)
+ assert.equal(next.elapsed,0)
+ assert.equal(next.winner,null)
+})
+
+test('Draughts · two-piece tables find forced wins and longest defenses',()=>{
+ for(const [variant,board,distance] of [
+   ['russian',{b4:1,f8:-1},13],
+   ['international',{b4:1,h10:-1},17],
+   ['giveaway',{c3:1,h8:-1},16]
+ ]){
+   for(const turn of [0,1]){
+     let s=pos(variant,board)
+     if(turn){s.board=s.board.reverse().map(p=>-p);s.turn=turn}
+     let plies=0
+     while(s.winner===null&&plies<=distance){
+       const m=g.bot(s,6,()=>.5,1)
+       s=g.apply(s,m)
+       plies++
+     }
+     assert.equal(s.winner,turn)
+     assert.equal(plies,distance)
+   }
+ }
+})

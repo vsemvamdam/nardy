@@ -1,4 +1,6 @@
 import {grid,coord,disc} from './wood.js'
+import {checkerIndex} from './checker-index.js'
+import endgames from './draughts-endings.js'
 
 export const title=['Шашки','Draughts'], variants={russian:['Русские','Russian'],international:['Международные 10×10','International 10×10'],giveaway:['Поддавки','Giveaway']},seats=[2,2]
 export function rules(v,lang){
@@ -114,7 +116,9 @@ export function apply(s,a){
   const quiet=wasKing&&!m.take.length?s.quiet+1:0
   const stable=m.take.length||(!wasKing&&m.king)?0:s.stable+1
   const {limit,strong,stableLimit}=ending(board,s.size)
-  const elapsed=limit&&limit===s.limit?(s.elapsed+Number(strong<0||strong===s.turn)):0
+  // Two different material configurations may both carry a five-move
+  // limit. A capture establishing a new ending starts its own count.
+  const elapsed=limit&&limit===s.limit&&!m.take.length?(s.elapsed+Number(strong<0||strong===s.turn)):0
   let winner=null,reason=''
   if(!generate(board,s.size,turn).length){winner=s.variant==='giveaway'?turn:s.turn;reason='blocked'}
   else if(seen.filter(v=>v===k).length>=3){winner=-1;reason='repeat'}
@@ -134,9 +138,29 @@ function evaluate(b,n,turn,give){
   return score*sign(turn)*(give?-1:1)
 }
 const stop=Symbol()
+function solvePair(s,moves){
+  let best=-Infinity,choice=moves[0]
+  for(const m of moves){
+    const child=apply(s,m)
+    let score=0
+    if(child.winner!==null){
+      score=child.winner===-1?0:child.winner===s.turn?100:-100
+    }else{
+      // The table is normalized to the next player. Prefer the shortest
+      // win or longest defense, subject to the current draw countdown.
+      const index=checkerIndex(child.board,child.turn)
+      const value=endgames[s.variant].charCodeAt(index)-77
+      const left=child.limit?2*child.limit-child.elapsed:Infinity
+      if(value&&Math.abs(value)-1<=left)score=-Math.sign(value)*(100-Math.abs(value))
+    }
+    if(score>best){best=score;choice=m}
+  }
+  return choice
+}
 export function bot(s,level,rng=Math.random,budgetMs=100){
   const end=Date.now()+budgetMs,fast=budgetMs<=1, moves=legal(s)
   if(moves.length===1||level===1)return moves[Math.floor(rng()*moves.length)]
+  if(level>=5&&checkerIndex(s.board,s.turn)>=0)return solvePair(s,moves)
   const n=s.size,give=s.variant==='giveaway'
   let remaining=(fast?[0,0,50,100,180,380,1100]:[0,0,100,500,3000,11000,80000])[level]
   const cache=new Map()

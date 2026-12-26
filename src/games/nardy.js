@@ -11,10 +11,10 @@ export function rules(v,lang){
   return lang==='en'?
     'The higher die starts. Race all 15 checkers home and bear them off. Tap the starting point and then a marked destination. Every step is final. Use as many dice as possible, the higher die if only one can be used, doubles four times. A larger die can bear off only your furthest checker. If the opponent has borne off none, score two points. '+
     (v==='long'?'Both players travel in the same direction. Occupied opposing points block you. Lift one from the head per turn, two on your first 3–3, 4–4 or 6–6. Six consecutive points cannot trap the entire opposing force.':
-      'Move in opposite directions. The opening dice are played. A single opposing checker goes to the bar when hit. Re-enter all your bar checkers before moving others. Two or more block a point. A gammon with an opposing checker still on the bar or in your home scores three. In a match, double before rolling. Accept to own the cube or pass and lose its old value. The cube is frozen for the first game at match point (Crawford).'):
+      'Move in opposite directions. The opening dice are played. A single opposing checker goes to the bar when hit. Re-enter all your bar checkers before moving others. Two or more block a point. A gammon with an opposing checker still on the bar or in your home scores three. In a match, double before rolling. Accept to own the cube or pass and lose its old value. The cube is frozen for the first game at match point (Crawford). No more doubles when either side would win the match with a single win at the current value.'):
     'Первым ходит игрок, выбросивший больше. Заведите 15 шашек в дом и снимите их. Нажмите на пункт, затем на цель. Каждый шаг окончателен. Играйте максимум костей. Если доступна только одна из двух, используйте старшую. Дубль играется четырежды. Лишние очки можно использовать только для снятия самой дальней шашки. Если соперник ничего не снял, это марс и два очка. '+
     (v==='long'?'Оба идут в одном направлении. Пункты соперника закрыты. С головы берут по одной шашке, а в свой первый ход при 3–3, 4–4 и 6–6 можно две. Нельзя запереть все шашки соперника блоком из шести пунктов.':
-      'Движение встречное. Играются кости стартового броска. Одиночную чужую шашку можно выбить на бар. Сначала верните с бара все свои шашки. Пункты с двумя и более чужими закрыты. Марс с чужой шашкой на баре или в вашем доме даёт три очка. В матче до броска можно удвоить ставку партии. Принявший владеет кубом, отказавшийся проигрывает по прежней цене. В первой партии при одном очке до победы куб не используется (правило Кроуфорда).')
+      'Движение встречное. Играются кости стартового броска. Одиночную чужую шашку можно выбить на бар. Сначала верните с бара все свои шашки. Пункты с двумя и более чужими закрыты. Марс с чужой шашкой на баре или в вашем доме даёт три очка. В матче до броска можно удвоить ставку партии. Принявший владеет кубом, отказавшийся проигрывает по прежней цене. В первой партии при одном очке до победы куб не используется (правило Кроуфорда). Удвоений больше нет, когда при текущем кубе обычная победа любого из игроков завершит матч.')
 }
 const die=rng=>1+Math.floor(rng()*6)
 const sign=p=>p?-1:1
@@ -100,7 +100,8 @@ export function legal(s){
   if(s.phase==='offer')return [{type:'take'},{type:'pass'}]
   if(s.phase==='roll'){
     const choices=[{type:'roll'}]
-    if(s.variant==='short'&&s.target>1&&!s.crawford&&(s.owner===-1||s.owner===s.turn))choices.push({type:'double'})
+    const liveCube=s.score.some(points=>points+s.cube<s.target)
+    if(s.variant==='short'&&s.target>1&&liveCube&&!s.crawford&&(s.owner===-1||s.owner===s.turn))choices.push({type:'double'})
     return choices
   }
   return steps(s).map(m=>({type:'move',...m}))

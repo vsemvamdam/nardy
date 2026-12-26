@@ -5,10 +5,19 @@ const sessionId=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x)
 const ttl=90000
 export function activeCall(r,id,now){
  const member=r.members[id]
- return member?.call && r.seats.includes(id) && now-member.callAt<ttl ? member.call : null
+ return member?.call && (r.callSeats||r.seats).includes(id) && now-member.callAt<ttl ? member.call : null
 }
 export async function iceServers(env,id,now){
- if(!env.ICE_SERVERS_JSON&&env.defaultIce)return env.defaultIce()
+ if(!env.ICE_SERVERS_JSON&&env.defaultIce){
+  // Keep the existing provider and its short-lived credentials. Offer both
+  // UDP 443 and TURN over TLS to clients behind restrictive mobile networks.
+  const relay='staticauth.openrelay.metered.ca'
+  return (await env.defaultIce()).map(server=>{
+   const urls=[].concat(server.urls)
+   if(!urls.includes('turn:'+relay+':80'))return server
+   return {...server,urls:[...new Set([...urls,'turn:'+relay+':443','turns:'+relay+':443?transport=tcp'])]}
+  })
+ }
  const config=env.ICE_SERVERS_JSON?JSON.parse(env.ICE_SERVERS_JSON):[{urls:'stun:stun.cloudflare.com:3478'}]
  check(Array.isArray(config))
  return Promise.all(config.map(async server=>{
@@ -25,10 +34,12 @@ export async function iceServers(env,id,now){
 export function updateCall(r,id,d,now) {
  const member=r.members[id]
  if(d.session!==null) {
-  check(r.seats.includes(id)&&sessionId(d.session))
+  check((r.callSeats||r.seats).includes(id)&&sessionId(d.session))
   if(d.heartbeat)check(member.call===d.session,'stale')
  } else check(member.call===d.previous,'stale')
- if(d.session!==member.call)r.signals=r.signals.filter(x=>x.from!==id&&x.to!==id)
+ // Expired descriptions must also disappear on a heartbeat, even after
+ // the last peer has gone offline without sending a hangup.
+ r.signals=r.signals.filter(x=>now-x.at<30000 && (d.session===member.call||x.from!==id&&x.to!==id))
  member.call=d.session
  member.callAt=now
  member.video=!!d.session && d.video===true

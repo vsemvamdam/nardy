@@ -1,4 +1,5 @@
 import {games,config,ids} from './games.js'
+import {WEEK} from './cup.js'
 import {season,scoreKey,costs,owns} from './social.js'
 import {$,pref,store,esc,btn,select,check,popup,on,toast,api,T,tr,lang,avatar,paints,icon} from './ui.js'
 const rank=n=>T(['Ученик','Искатель','Знаток','Тактик','Стратег','Эксперт','Мастер','Гроссмейстер','Чемпион','Легенда'],['Apprentice','Explorer','Specialist','Tactician','Strategist','Expert','Master','Grandmaster','Champion','Legend'])[Math.max(0,Math.min(9,Math.floor((n-900)/100)))]
@@ -64,16 +65,42 @@ export async function leaderboard(){
  }
  on('category',load,'change');await load()
 }
-export async function cup(join){
- const p=await api('profile'),t=await api('cup'),signed=t.roster.some(x=>x.id===p.id)
+export async function cup(join,start=undefined,previous=false){
+ const [p,t]=await Promise.all([api('profile'),api('cup',{start})])
+ const signed=t.roster.some(x=>x.id===p.id)
+ const reasons={game:['Победа','Won'],walkover:['Неявка','No-show'],time:['Время вышло','Flag fell'],bye:['Без соперника','Bye'],draw:['Ничья · раньше подана заявка','Draw · earlier registration']}
  const pairs=t.rounds.flat()
- popup(T('Кубок недели','Weekly cup'),'<h3>'+T('Шахматы · блиц 5+0','Chess · blitz 5+0')+'</h3><div class="gold">'+new Date(t.start).toLocaleString(lang)+' · '+t.roster.length+' / 16</div><p>'+T('Пять минут на подтверждение. При ничьей или общей неявке проходит тот, кто зарегистрировался раньше. Чемпион получает 300 очков и 500 XP.','Check in within five minutes. Earlier registration breaks ties and mutual no-shows. The champion earns 300 points and 500 XP.')+'</p>'+
+ popup(T('Кубок недели','Weekly cup'),'<h3>'+T('Шахматы · блиц 5+0','Chess · blitz 5+0')+'</h3><div class="gold">'+new Date(t.start).toLocaleString(lang)+' · '+t.roster.length+' / 16</div><p>'+T('Пять минут на подтверждение. При ничьей или общей неявке проходит тот, кто зарегистрировался раньше. При двух и более участниках чемпион получает 300 очков и 500 XP.','Check in within five minutes. Earlier registration breaks ties and mutual no-shows. With at least two players the champion earns 300 points and 500 XP.')+'</p>'+
  (t.start>t.now?btn('register',signed?T('Снять заявку','Withdraw'):T('Зарегистрироваться','Register'),'primary'):'')+
- (t.done?'<b>'+T('Победитель · ','Winner · ')+esc(t.champion?.name||'—')+'</b>':'')+
- t.rounds.map((round,i)=>'<h3>'+T('Раунд ','Round ')+(i+1)+'</h3>'+round.map(pair=>'<div class="box">'+pair.players.map(x=>esc(x.name)).join(' × ')+(pair.winner?' · '+esc(pair.winner.name):'<br>'+T('Вход до ','Check in by ')+new Date(pair.due).toLocaleTimeString(lang)+(pair.code?btn('pair'+pairs.indexOf(pair),T('Войти','Enter'),'primary'):''))+'</div>').join('')).join('')+
- btn('refresh',T('Обновить','Refresh')))
- on('refresh',()=>cup(join));on('register',async()=>{await api(signed?'withdraw':'register');await cup(join)})
+ (t.done?'<b>'+(t.champion?T('Победитель · ','Winner · ')+esc(t.champion.name):T('Заявок не было','No entries'))+'</b>':'<small id="cupCountdown"></small>')+
+ t.rounds.map((round,i)=>'<h3>'+T('Раунд ','Round ')+(i+1)+'</h3>'+round.map(pair=>'<div class="box">'+pair.players.map(x=>esc(x.name)).join(' × ')+(pair.winner?' · '+esc(pair.winner.name)+'<br><small>'+tr(reasons[pair.reason])+'</small>':'<br>'+T('Вход до ','Check in by ')+new Date(pair.due).toLocaleTimeString(lang)+(pair.code?btn('pair'+pairs.indexOf(pair),T('Войти','Enter'),'primary'):''))+'</div>').join('')).join('')+
+ btn('refresh',T('Обновить','Refresh'))+btn('otherWeek',previous?T('Текущая неделя','Current week'):T('Прошлая неделя','Previous week')))
+ on('otherWeek',()=>cup(join,previous?undefined:t.start-WEEK,!previous))
+ on('refresh',()=>cup(join,start,previous));on('register',async()=>{await api(signed?'withdraw':'register');await cup(join)})
  pairs.forEach((x,i)=>on('pair'+i,()=>join(x.code)))
+ const el=$('cupCountdown'),received=Date.now(),me=pairs.find(x=>x.code&&!x.winner)
+ if(!el)return
+ const due=me?.due||t.start
+ let last=received,wasPositive=due>t.now
+ const countdown=async()=>{
+  if(!el.isConnected||!$('panel').open)return
+  const now=Date.now(),left=Math.ceil((due-t.now-now+received)/1000)
+  const clock=Math.floor(left/3600)+':'+String(Math.floor(left/60)%60).padStart(2,'0')+':'+String(left%60).padStart(2,'0')
+  el.textContent=left>0?(me?T('До конца регистрации на матч · ','Check-in closes in '):T('До начала · ','Starts in '))+clock:T('Турнир идёт','Tournament in progress')
+  if(!document.hidden&&(now-last>=15000||left<=0&&wasPositive)){
+   last=now;wasPositive=left>0
+   try{
+    const fresh=await api('cup',{start:t.start})
+    if(!el.isConnected||!$('panel').open)return
+    if(fresh.done||fresh.roster.length!==t.roster.length||JSON.stringify(fresh.rounds)!==JSON.stringify(t.rounds)){
+     await cup(join,start,previous)
+     return
+    }
+   }catch{/* The refresh button is available when connectivity returns. */}
+  }
+  setTimeout(countdown,1000)
+ }
+ countdown()
 }
 const categories={board:['Доски','Boards'],pieces:['Фигуры','Pieces'],dice:['Кубики','Dice'],cards:['Рубашки','Card backs'],avatar:['Аватары','Avatars'],frame:['Рамки','Frames']}
 export async function shop(home){

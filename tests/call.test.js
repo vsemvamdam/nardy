@@ -71,3 +71,28 @@ test('Calls · nine seats, 72 directional descriptions, retry isolation, TTL, bl
  assert.equal(inbox(r,'1',0,[],now).length,7)
  assert.equal(inbox(r,'3',0,[],now).length,0)
 })
+
+test('Calls · mobile relay variants, custom ICE selection and session renewal after sleep',async()=>{
+ const host='staticauth.openrelay.metered.ca'
+ const original={urls:['turn:'+host+':80'],credential:'ephemeral',username:'test'}
+ const defaults={defaultIce:async()=>[original]}
+ const [fallback]=await iceServers(defaults,'a',0)
+ assert(fallback.urls.includes('turns:'+host+':443?transport=tcp'))
+ assert(fallback.urls.includes('turn:'+host+':443'))
+ assert.equal(original.urls.length,1)
+ const [custom]=await iceServers({...defaults,ICE_SERVERS_JSON:'[{"urls":"stun:example.org"}]'},'a',0)
+ assert.equal(custom.urls,'stun:example.org')
+ const session='1'.repeat(32)
+ const r={seats:['b','c'],callSeats:['a','b','c'],members:{a:{},b:{},c:{},d:{}},signals:[],media:0}
+ updateCall(r,'a',{session,audio:true},1)
+ updateCall(r,'b',{session:'2'.repeat(32)},1)
+ assert.throws(()=>updateCall(r,'d',{session},2))
+ receiveSignal(r,'a',{session,target:'2'.repeat(32),to:'b',payload:{link:'d'.repeat(32),type:'offer',sdp:'v=0'}},3)
+ assert.equal(activeCall(r,'a',91000),null)
+ updateCall(r,'a',{session,heartbeat:true,audio:true},91001)
+ assert.equal(activeCall(r,'a',91001),session)
+ assert.deepEqual(r.signals,[])
+ updateCall(r,'a',{session:'3'.repeat(32)},91002)
+ assert.throws(()=>updateCall(r,'a',{session,heartbeat:true},91003),/stale/)
+ assert.equal(activeCall(r,'a',91004),'3'.repeat(32))
+})

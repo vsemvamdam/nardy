@@ -3,6 +3,9 @@ import { Search } from 'js-chess-engine/dist/ai/Search.js'
 import { parseFEN } from 'js-chess-engine/dist/utils/fen.js'
 import { indexToSquare } from 'js-chess-engine/dist/utils/conversion.js'
 import { grid,coord } from './wood.js'
+import {endgameIndex} from './endgame-index.js'
+import kqk from './kqk.js'
+import krk from './krk.js'
 
 export const title=['Шахматы','Chess'], variants={classic:['Классические','Standard']}, seats=[2,2]
 export function options(_,lang) {
@@ -93,9 +96,55 @@ function quick(c,m,l,rng,lone) {
   }
   return v+rng()*[0,0,165,125,44,8,0][l]
 }
+// Three-man endgames. Read the generated table after each legal candidate.
+// The strong side minimizes distance. The lone king seeks a draw by capture,
+// repetition or stalemate, then maximizes distance to exhaust the move clock.
+function ending(c,moves,s){
+  const extras=c._board.filter(p=>p&&p.type!=='k')
+  if(extras.length!==1||!['q','r'].includes(extras[0].type))return null
+  const {color,type}=extras[0],table=type==='q'?kqk:krk
+  const defending=color!==c.turn(),other=color==='w'?'b':'w'
+  const flat=sq=>(sq>>4)*8+(sq&7)
+  const repeats=new Set()
+  const seen=new Set()
+  for(const hash of s.seen){
+    if(seen.has(hash))repeats.add(hash)
+    seen.add(hash)
+  }
+  function distance(){
+    const p=c._board.findIndex(x=>x?.type===type)
+    if(p<0)return Infinity
+    const i=endgameIndex(flat(c._kings[other]),flat(c._kings[color]),flat(p))
+    const value=table.charCodeAt(i)-65
+    if(value===1)return 0
+    if(!value||repeats.has(c.hash()))return Infinity
+    return 2*(value-1)
+  }
+  function attack(){
+    let best=Infinity
+    for(const reply of c._moves()){
+      c._makeMove(reply)
+      best=Math.min(best,1+distance())
+      c._undoMove()
+    }
+    return best
+  }
+  let best=defending?-Infinity:Infinity,choice=moves[0]
+  for(const m of moves){
+    c._makeMove(m)
+    const plies=defending?(m.captured||repeats.has(c.hash())?Infinity:attack()):distance()
+    c._undoMove()
+    if(defending?plies>best:plies<best){best=plies;choice=m}
+  }
+  return action(choice)
+}
 export function bot(s,level,rng=Math.random,budgetMs=100){
   const start=Date.now(), c=/** @type {import('../search').RawBoard} */ (/** @type {unknown} */ (new Chess(s.fen))), moves=c._moves()
   if(level===1||moves.length===1)return action(moves[Math.floor(rng()*moves.length)])
+  if(level>=5){
+    const solved=ending(c,moves,s)
+    if(solved)return solved
+  }
   // For tiny reproducible tournaments keep a deterministic node quota per level.
   const lone=!c._board.some(p=>p&&p.color!==c.turn()&&p.type!=='k')
   let best=null,bv=-Infinity

@@ -12,9 +12,9 @@ const subjects={
  nardy:['Длинные и короткие','Long & short'],chess:['Классика, блиц, пуля','Classical, blitz, bullet'],checkers:['Три варианта','Three variants'],poker:['Холдем и омаха','Hold’em & Omaha'],durak:['Подкидной и переводной','Throw-in & transfer'],domino:['Классика и «Козёл»','Classic & Goat'],sea:['Два флота','Two fleets'],pool:['Пул-8 и пирамида','8-ball & pyramid']}
 let room=null,remote=false,call=null,cursor=0,tick,delay,pending=false,ui={},passed='',received=0,session=0,initialized=false,lastChat=0,offline=false
 function reset(){
- session++;pending=false;initialized=false
+ session++;pending=false;initialized=false;offline=false
  clearTimeout(delay);clearInterval(tick)
- if(call){call.destroy();call=null}
+ if(call){call.destroy();call=null;session++}
  media.hidden=true;media.innerHTML='';room=null;remote=false;cursor=0;ui={};passed='';close()
 }
 function home(){
@@ -26,9 +26,11 @@ function home(){
  '</nav><div class="user">'+btn('lang',T('RU','EN'),'bare','world')+btn('profile',avatar()+'<span class="clip">'+esc(pref.name)+'</span>','profilebtn')+'</div></div></header>'+
  '<main class="lobby"><section class="intro"><h1>'+T('Все за <em>одним</em> столом','All at <em>one</em> table')+'</h1><div class="row">'+(last?btn('resume',T('Продолжить','Resume'),'','play'):'')+btn('join',T('Войти по коду','Join by code'),'','key')+btn('create',T('Создать стол','Create table'),'primary','plus')+'</div></section>'+
  '<div class="tiles">'+ids.map(id=>{const [a,b]=games[id].seats;return '<button class="tile" id="game-'+id+'"><span class="capacity">'+icon('group')+(a===b?a:a+'–'+b)+'</span><span class="illustration">'+art(id)+'</span><span class="serif">'+gameName(id)+'</span><small>'+tr(subjects[id])+'</small></button>'}).join('')+'</div>'+
- '<footer><a href="/?legacy=1">'+T('Нарды 3D','3D Nardy')+'</a>'+(legacy?'<a href="/?room='+encodeURIComponent(legacy)+'">'+T('Старая партия','Previous game')+'</a>':'')+' · <a href="/licenses.txt">VSEM Games 1.0.0</a> · '+T('Бесплатная игра','Free play')+'</footer></main>'
+ '<footer><a href="/?legacy=1">'+T('Нарды 3D','3D Nardy')+'</a>'+(legacy?'<a href="/?room='+encodeURIComponent(legacy)+'">'+T('Старая партия','Previous game')+'</a>':'')+' · <a href="/licenses.txt">VSEM Games 1.0.1</a> · '+T('Бесплатная игра','Free play')+'</footer></main>'
  ids.forEach(id=>on('game-'+id,()=>setup(id)))
- on('library',()=>document.querySelector('.tiles').scrollIntoView({behavior:'smooth'}))
+ window.scrollTo(0,0)
+ $('profile').setAttribute('aria-label',T('Мой профиль','Profile'))
+ on('library',()=>document.querySelector('.tiles').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}))
  on('lang',()=>{save('lang',T('en','ru'));location.reload()})
  on('join',()=>joinForm());on('create',()=>pickGame(false))
  on('profile',()=>profile(home,join,replay));on('shop',()=>shop(home));on('ranks',leaderboard);on('cup',()=>cup(join))
@@ -43,28 +45,35 @@ function setup(id,mode='bot',prev={},list=[]){
  const c=config(id,prev),opts=c.opts
  let humans=change?room.seats.filter(Boolean).length:mode==='bot'?1:2
  if(change)opts.n=Math.min(g.seats[1],Math.max(opts.n,humans))
- const bots=c.bots.map((_,i)=>i?list[i]??(i>=humans?2:0):0)
+ const bots=Array.from({length:opts.n},(_,i)=>i?list[i]??(i>=humans?2:0):0)
+ const savedPassword=mode==='friend'&&prev.variant&&$('mode-friend')?.classList.contains('chosen')?$('pass')?.value||'':''
+ const keepRoom=mode==='friend'&&prev.variant&&$('mode-friend')?.classList.contains('chosen')&&$('persistent')?.checked
  const choices=levels.map((label,i)=>[i+1,tr(label)])
  const seats=Array.from({length:g.seats[1]-g.seats[0]+1},(_,i)=>[i+g.seats[0],String(i+g.seats[0])])
- const opt=(g.options?.(opts.variant,lang)||[]).filter(x=>id!=='poker'||x.key!==(opts.mode==='free'?'growth':'hands'))
+ const opt=(g.options?.(opts.variant,lang)||[]).filter(x=>{
+  if(id==='domino'&&x.key==='teams')return opts.n===4
+  return id!=='poker'||x.key!==(opts.mode==='free'?'growth':'hands')
+ })
  const modes=[['bot',T('С ботом','With a bot')],['friend',T('С другом','With a friend')],['local',T('На одном экране','Pass & play')]]
  const tabs=change?'':'<div class="tabs">'+modes.map(([k,n])=>btn('mode-'+k,n,k===mode?'chosen':'')).join('')+'</div>'
  const selects=select('variant',T('Правила','Variant'),Object.entries(g.variants).map(([k,v])=>[k,tr(v)]),opts.variant)+(seats.length>1?select('count',T('Мест','Seats'),seats,opts.n):'')+opt.map(o=>select('opt-'+o.key,o.label,o.values,opts[o.key])).join('')
  popup(gameName(id),tabs+'<div class="fields">'+selects+'</div>'+
+ (change&&humans>opts.n?'<small>'+T('После общего согласия за столом останутся первые ','After agreement the first ')+opts.n+T(' игрока. Остальные смогут наблюдать и останутся в звонке.',' players keep their seats. Others can watch and stay in the call.')+'</small>':'')+
  (id==='poker'?'<small>'+T('Только бесплатные фишки без денежной ценности.','Free chips only. No cash value.')+'</small>':'')+
  (opts.n>2?btn('fill',T('Заполнить места ботами','Fill with bots'),'bare','group'):'')+
  '<div class="fields">'+bots.slice(1).map((v,i)=>select('bot'+(i+1),opts.n===2?T('Соперник','Opponent'):T('Место ','Seat ')+(i+2),mode==='bot'?choices:[[0,T('Человек','Human')],...choices],v)).join('')+'</div>'+
  '<small id="power" '+(!bots.includes(6)?'hidden':'')+'>'+T('Максимальная сила. Победа не гарантирована.','Maximum strength. Winning is not guaranteed.')+'</small>'+
- (mode==='friend'?'<label>'+T('Пароль по желанию','Optional password')+'<input id="pass" autocomplete="new-password" type="password" maxlength="64"></label>'+check('persistent',T('Постоянная комната','Permanent room')):'')+
+ (mode==='friend'?'<label>'+T('Пароль по желанию','Optional password')+'<input id="pass" autocomplete="new-password" type="password" maxlength="64"></label>'+check('persistent',T('Постоянная комната','Permanent room'),keepRoom):'')+
  (!online?check('training',T('Тренировка с подсказками','Practice with hints'),!!prev.training):'')+
  btn('start',change?T('Предложить смену игры','Suggest game'):online?T('Создать комнату','Create room'):T('Начать игру','Play'),'primary start')+
  '<div class="row between">'+btn('rules',T('Правила','Rules'),'bare','book')+(!change?btn('ranked',T('Рейтинговый подбор','Ranked match'),'bare','ranks'):'')+'</div><p id="instructions" hidden></p>')
+ if($('pass'))$('pass').value=savedPassword
  const values=()=>({variant:$('variant').value,n:+($('count')?.value||opts.n),training:$('training')?.checked,...Object.fromEntries(opt.map(o=>[o.key,o.values.find(([v])=>String(v)===$('opt-'+o.key).value)[0]]))})
  const botList=()=>bots.map((_,i)=>i?+$('bot'+i).value:0)
  modes.forEach(([m])=>on('mode-'+m,()=>setup(id,m,values())))
  for(let field of ['variant','count','opt-mode'])on(field,()=>setup(id,mode,values(),botList()),'change')
  bots.forEach((_,i)=>on('bot'+i,()=>{$('power').hidden=!botList().includes(6)},'change'))
- on('fill',()=>setup(id,mode,values(),bots.map((x,i)=>i<humans?0:x||2)))
+ on('fill',()=>setup(id,mode,values(),botList().map((x,i)=>i<humans?0:x||2)))
  on('rules',()=>{let el=$('instructions');el.hidden=!el.hidden;el.textContent=g.rules(opts.variant,lang);el.scrollIntoView({block:'nearest'})})
  on('ranked',()=>startRemote('match',{id,opts:values()}))
  on('start',async e=>{
@@ -72,7 +81,7 @@ function setup(id,mode='bot',prev={},list=[]){
   if(mode==='local'&&conf.bots.filter(x=>!x).length<2)return toast(T('Выберите минимум двух людей','Select at least two humans'))
   e.currentTarget.disabled=true
   try{
-   if(change){await request('change',conf);close();return}
+   if(change){await request('change',{...conf,allowWatching:humans>n});close();return}
    if(online)return await startRemote('create',{...conf,password:$('pass').value,permanent:$('persistent').checked})
    const names=Array.from({length:n},(_,i)=>conf.bots[i]?T('Бот · ','Bot · ')+level(conf.bots[i]):i?T('Игрок ','Player ')+(i+1):pref.name)
    const r=await local('new',{...conf,names,solo:mode==='bot',training:$('training').checked})
@@ -87,7 +96,7 @@ function joinForm(code='',locked=false){
 }
 async function join(input,password='',watch=false){
  const s=String(input).trim()
- const code=(/^https?:/i.test(s)?new URL(s).searchParams.get('table')||'':s).toUpperCase()
+ const code=(/^https?:/i.test(s)?new URL(s).searchParams.get('table')||new URL(s).searchParams.get('room')||'':s).toUpperCase()
  if(/^[A-Z0-9]{4,8}$/.test(code)){location.href='/?room='+code;return}
  try{await startRemote('join',{code,password,watch})}
  catch(e){if(e.message==='password'){joinForm(code,true);if(password)fail(e);return}throw e}
@@ -99,16 +108,24 @@ function enter(r,online){
  history.replaceState(null,'',online?'/?table='+r.code:'/?local=1')
  app.innerHTML='<header class="playhead">'+ib('back',T('Главная','Home'),'home')+'<div class="grow"><strong id="gameName"></strong> <small id="variantName"></small></div><div class="row">'+(online?btn('share','<span>'+r.code+'</span>','','link')+ib('chat',T('Чат','Chat'),'chat')+ib('manage',T('Участники','Participants'),'group'):'')+ib('settings',T('Настройки','Settings'),'gear')+'</div></header><div id="callSlot"></div><main id="desk"><div id="status"></div><div id="board"></div><div class="actions" id="actions"></div><small id="connection"></small></main>'
  on('back',async()=>{if(room.rated&&!room.cup&&!room.view&&!room.cancelled){await request('cancel');save('last',null)} home()});on('settings',settings);on('share',invite);on('chat',chat);on('manage',people)
+ $('share')?.setAttribute('aria-label',T('Пригласить друга · ','Invite friend · ')+r.code)
  $('callSlot').append(media)
  if(remote){media.hidden=false;call=video(media,request,lang,toast)}
- update(r);tick=setInterval(clock,250)
+ update(r);window.scrollTo(0,0);tick=setInterval(clock,250)
 }
 async function request(op,data={}){
  const tag=session,r=room
  if(!r)throw Error('missing')
  const d={seq:r.seq,match:r.match,code:r.code,cursor,...data}
- const result=remote?await api(op,d):await local(op,d)
- if(tag===session&&result?.config&&(result.revision==null||result.revision>=room.revision))update(result)
+ if(remote&&op==='poll')Object.assign(d,{knownRevision:r.revision,viewer:r.me,privacy:r.privacy||0})
+ let result=remote?await api(op,d):await local(op,d)
+ if(tag!==session||!room||result?.code&&result.code!==room.code)return result
+ if(result?.unchanged){
+  if(result.revision!==room.revision||result.me!==room.me||result.code!==room.code)return result
+  result={...room,...result}
+  delete result.unchanged
+ }
+ if(result?.config&&(result.revision==null||result.revision>=room.revision))update(result)
  return result
 }
 function schedule(){
@@ -121,8 +138,14 @@ function schedule(){
   if(tag!==session)return
   if(pending){schedule();return}
   pending=true
-  try{await request(remote?'poll':'bot');offline=false}
-  catch(e){if(tag===session){offline=true;if(!remote||e.message==='denied')fail(e)}}
+  try{await request(remote?'poll':'bot');if(tag===session)offline=false}
+  catch(e){if(tag===session){
+   if(remote&&['denied','missing','late'].includes(e.message)){
+    save('last',null); home();fail(e)
+   }else if(!remote&&e.message==='stale'){
+    await request('resume').catch(fail)
+   }else{offline=remote;if(!remote)fail(e)}
+  }}
   finally{if(tag===session){pending=false;schedule()}}
  },remote?(bot?600:offline?3000:1200):r.config.id==='pool'?1800:520)
 }
@@ -131,11 +154,11 @@ async function act(action){
  if(pending&&!remote)return
  pending=true
  try{await request('play',{action})}
- catch(e){fail(e);if(remote)await request('poll').catch(()=>{})}
+ catch(e){fail(e);if(remote||e.message==='stale')await request('poll').catch(()=>{})}
  finally{if(tag===session)pending=false}
 }
 function update(r){
- let prev=room,changed=!initialized||prev.match!==r.match||prev.seq!==r.seq||prev.seat!==r.seat
+ let prev=room,changed=!initialized||prev.match!==r.match||prev.seq!==r.seq||prev.seat!==r.seat||JSON.stringify(prev.config)!==JSON.stringify(r.config)
  if(!initialized||prev.match!==r.match)ui={}
  if(initialized&&changed)sound()
  received=Date.now();room=r
@@ -148,9 +171,10 @@ function update(r){
    if($('chatlog')&&panel.open)showMessages()
    else if(item.id!==r.me)toast(item.name+' · '+(item.msg||T('Фото','Image')))
   }
-  if($('members')&&panel.open)listPeople()
+  if($('members')&&panel.open&&JSON.stringify(r.members)!==JSON.stringify(prev.members))listPeople()
+  if($('chatlog')&&panel.open&&prev.privacy!==r.privacy)showMessages()
  }
- if(changed||!r.view&&prev.revision!==r.revision||r.proposal?.token!==prev.proposal?.token||r.proposal?.votes.length!==prev.proposal?.votes.length)draw()
+ if(changed||r.cancelled!==prev.cancelled||r.ready?.join()!==prev.ready?.join()||r.names.join()!==prev.names.join()||r.proposal?.token!==prev.proposal?.token||r.proposal?.votes.length!==prev.proposal?.votes.length)draw()
  if(r.view?.winner!=null&&!remote&&pref.rewarded!==r.match){
   pref.rewarded=r.match
   const win=(r.view.winners||[r.view.winner]).includes(0),drawn=r.view.winner===-1
@@ -166,7 +190,10 @@ function clock(){
  if(!$('connection')||!room)return
  $('connection').textContent=offline?T('Нет сети. Восстанавливаем соединение…','Offline. Reconnecting…'):''
  const r=room,s=r.view
- if(!s||s.winner!==null)return
+ if(!s||s.winner!==null){
+  r.clocks?.forEach((time,i)=>{if($('time'+i))$('time'+i).textContent=tm(time)})
+  return
+ }
  let elapsed=Date.now()-received,expired=false
  r.clocks?.forEach((time,i)=>{let t=time-(s.turn===i?elapsed:0);if($('time'+i))$('time'+i).textContent=tm(t);if(t<=0)expired=true})
  if($('remaining')){$('remaining').textContent=tm(r.remaining-elapsed);expired=elapsed>=r.remaining}
@@ -199,20 +226,22 @@ function draw(){
   }
  }
  const proposal=r.proposal,pendingVote=proposal&&!proposal.votes.includes(r.me)
- actions.innerHTML=(proposal?'<div class="row box"><span>'+T('Сменить игру на ','Switch to ')+gameName(proposal.config.id)+'?</span>'+(pendingVote&&seat>=0?btn('accept',T('Да','Yes'),'primary')+btn('reject',T('Нет','No')):'<small>'+T('Ждём согласия','Waiting for agreement')+'</small>')+'</div>':'')+
+ const vacant=remote&&r.seats.some((x,i)=>!x&&!bots[i])
+ actions.innerHTML=(proposal?'<div class="row box"><span>'+T('Сменить игру на ','Switch to ')+gameName(proposal.config.id)+'? '+(proposal.watching?.length?T('В зрители с сохранением звонка перейдут ','Moving to spectator seats and staying in the call · ')+proposal.watching.map(x=>esc(r.members.find(m=>m.id===x)?.name)).join(', '):'')+'</span>'+(pendingVote&&seat>=0?btn('accept',T('Да','Yes'),'primary')+btn('reject',T('Нет','No')):'<small>'+T('Ждём согласия','Waiting for agreement')+'</small>')+'</div>':'')+
  (done&&(!remote||seat>=0&&!r.rated&&!r.ready.includes(r.me))?btn('again',T('Реванш','Rematch'),'primary','play'):'')+
  (s?btn('log',T('Журнал','Moves'),'','log'):'')+btn('book',T('Правила','Rules'),'bare','book')+
  (canPlay&&r.training?btn('hint',T('Подсказка','Hint'),'','star'):'')+
  (s&&!done&&seat>=0&&!bots[seat]?btn('resign',T('Сдаться','Resign'),'bare','flag'):'')+
  (remote&&!r.rated&&seat>=0?btn('switch',T('Сменить игру','Switch game'),'','grid'):'')+
- (remote&&!r.rated&&(!s||done)?btn('seat',seat>=0?T('Встать','Stand up'):T('Занять место','Sit down')):'')+
+ (remote&&!r.rated&&(!s||done)&&(seat>=0||vacant)?btn('seat',seat>=0?T('Встать','Stand up'):T('Занять место','Sit down')):'')+
+ (remote&&!r.rated&&seat<0&&(!vacant||s&&!done)?'<small>'+T('Все места заняты. Когда место освободится, вы сможете сесть за стол.','The table is full. You can sit down when a seat opens.')+'</small>':'')+
  (done&&remote&&r.ready.includes(r.me)?'<small>'+T('Ждём согласия на реванш','Waiting for rematch')+'</small>':'')
- on('switch',()=>pickGame(true));on('ready',()=>request('ready'));on('again',()=>request(remote?'ready':'rematch'))
+ on('switch',async()=>{await request('poll');if(remote)pickGame(true)});on('ready',()=>request('ready'));on('again',()=>request(remote?'ready':'rematch'))
  on('accept',()=>request('vote',{token:proposal.token,accept:true}));on('reject',()=>request('vote',{token:proposal.token,accept:false}))
  on('seat',()=>request(seat>=0?'stand':'sit'))
  on('resign',()=>{popup(T('Сдаться?','Resign?'),btn('confirm',T('Завершить партию','End game'),'primary'));on('confirm',async()=>{await request('resign');close()})})
  on('book',()=>popup(gameName(id),'<p>'+esc(g.rules(opts.variant,lang))+'</p>'))
- on('log',log);on('hint',async()=>{const a=await local('hint',{id,view:s});toast(tr(a.label))})
+ on('log',log);on('hint',async()=>{const a=await local('hint',{id,view:s});if(room?.match===r.match&&room?.seq===r.seq)toast(tr(a.label))})
  clock()
 }
 function settings(){
@@ -228,29 +257,30 @@ function log(){
  r.log.forEach(x=>on('log'+x.seq,()=>show(x.seq)))
  on('replay',()=>show(0));on('pgn',()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([g.pgn(s)],{type:'application/x-chess-pgn'}));a.download='VSEM-Games.pgn';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})
 }
-const why={
- nardy:['Оцениваются гонка, закрытые пункты и ответы на броски.','The engine weighs the race, blocks and replies to rolls.'],
- chess:['Поиск учитывает материал, безопасность короля и ответы соперника.','The search accounts for material, king safety and replies.'],
- checkers:['Сравниваются серии взятий и возможные ответы.','The search compares capture sequences and replies.'],
- poker:['Учитываются шансы на победу и стоимость продолжения относительно банка.','Estimated equity is compared with pot odds.'],
- durak:['Бот бережёт козыри и оценивает карты, вышедшие из игры.','The bot saves trumps and considers cards already played.'],
- domino:['Учитываются открытые концы и пропуски соперников.','The bot evaluates open ends and opponents’ passes.'],
- sea:['Сравнивается число возможных размещений кораблей с учётом попаданий.','The search counts compatible placements given known hits.'],
- pool:['Сравниваются траектории и положение шаров после удара.','The search compares paths and the resulting table.']}
-async function replay(record,seq=0){
+async function replay(record,seq=0,orientation={flip:undefined}){
  const {id,seat,match,code}=record,game=games[id]
  const get=pos=>(code?api:local)('frame',{seq:pos,match,code,seat})
  let f=await get(seq)
  const next=seq<record.seq?await get(seq+1):null
- const review=record.done!==false&&f.view.winner===null&&next&&next.item?.actor===seat&&seat===f.view.turn
+ const decision=!['Resigned','Time out','Next game','Next deal','Deploy fleet','Next'].includes(next?.item?.label?.[1])&&!(id==='nardy'&&f.view.phase==='roll'&&games.nardy.legal(f.view).length<2)
+ const review=decision&&record.done!==false&&f.view.winner===null&&next&&next.item?.actor===seat&&seat===f.view.turn
  popup(gameName(id)+' · '+seq+' / '+record.seq,'<div class="replay" id="repBoard"></div><div class="row between">'+(seq?btn('prev',T('Назад','Back')):'')+'<span>'+esc(f.item?tr(f.item.label):T('Начало','Start'))+'</span>'+(next?btn('next',T('Далее','Next'),'primary'):'')+'</div>'+
  (review?'<p>'+T('Ваш ход','Your move')+' · '+esc(tr(next.item.label))+'</p>'+btn('analyze',T('Сравнить с тренером','Compare with coach'))+'<p id="coach"></p>':''))
- game.render($('repBoard'),f.view,{active:false,seat:f.seat,names:f.names,lang,ui:{},theme:pref.theme,angle:0,send:()=>{},redraw:()=>{}})
- on('prev',()=>replay(record,seq-1));on('next',()=>replay(record,seq+1))
+ const surface=$('repBoard')
+ const reviewUi={flip:orientation.flip}
+ const redraw=()=>{
+  if(!surface.isConnected)return
+  game.render(surface,f.view,{active:false,seat:f.seat,names:f.names,lang,ui:reviewUi,theme:pref.theme,angle:0,send:()=>{},redraw})
+  orientation.flip=reviewUi.flip
+ }
+ redraw()
+ on('prev',()=>replay(record,seq-1,orientation));on('next',()=>replay(record,seq+1,orientation))
  on('analyze',async()=>{
-  const alt=await local('hint',{id,view:f.view})
-  if(!$('coach'))return
-  $('coach').textContent=(tr(alt.label)===tr(next.item.label)?T('Выбор совпал. ','Same choice. '):T('Вариант тренера · ','Coach suggestion · ')+tr(alt.label)+'. ')+tr(why[id])
+  const el=$('coach')
+  el.textContent=T('Сравниваю варианты…','Comparing moves…')
+  const alt=await local('hint',{id,view:f.view,played:next.view})
+  if(!el.isConnected)return
+  $('coach').textContent=(tr(alt.label)===tr(next.item.label)?T('Выбор совпал. ','Same choice. '):T('Вариант тренера · ','Coach suggestion · ')+tr(alt.label)+'. ')+(alt.reason?tr(alt.reason):'')
  })
 }
 async function invite(){
@@ -289,7 +319,7 @@ function chat(){
  popup(T('Чат стола','Table chat'),'<div class="chatlog" id="chatlog"></div><div class="row">'+['👏','👍','❤️','🎲','🤝'].map((x,i)=>btn('emoji'+i,x)).join('')+'</div><div class="row"><input id="msg" maxlength="260" type="text" class="grow" placeholder="'+T('Сообщение','Message')+'">'+btn('submit',T('Отправить','Send'),'primary')+'</div><label>'+T('Фото · JPEG, PNG, WebP до 4 МБ','Image · JPEG, PNG, WebP up to 4 MB')+'<input type="file" accept="image/jpeg,image/png,image/webp" id="image"></label>')
  showMessages()
  for(let i=0;i<5;i++)on('emoji'+i,e=>request('chat',{text:e.currentTarget.textContent}))
- on('submit',async()=>{const text=$('msg').value.trim();if(text){await request('chat',{text});$('msg').value=''}})
+ on('submit',async()=>{const text=$('msg').value.trim();if(text){await request('chat',{text});if($('msg')?.value===text)$('msg').value=''}})
  on('msg',e=>{if(e.key==='Enter')$('submit').click()},'keydown')
  on('image',async()=>{
   const file=$('image').files[0]

@@ -1,4 +1,5 @@
-import {games,config,secret} from './games.js'
+import {advice} from './coach.js'
+import {config,secret} from './games.js'
 import {begin,visible,move,snapshot,frame,expired} from './table.js'
 function promise(req){return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 const req=indexedDB.open('vsem-tables',1)
@@ -13,15 +14,11 @@ async function save(r){
 }
 function seatFor(r){return r.solo?0:r.config.bots[r.state.turn]?-1:r.state.turn}
 async function processMessage({op,data:d}){
- if(op==='hint'){
-  const g=games[d.id]
-  const action=g.bot(d.view,6,Math.random,250)
-  return {label:['ru','en'].map(l=>g.label(action,l)),action}
- }
+ if(op==='hint')return advice(d.id,d.view,d.played)
  if(op==='frame'){
   const f=await get(d.match+'/'+d.seq)
   if(!f) throw Error('missing')
-  const seat=Number.isInteger(d.seat)&&d.seat>=0&&d.seat<f.seats.length&&!f.config.bots[d.seat]&&(!f.solo||d.seat===0)?d.seat:-1
+  const seat=(!secret(f.config.id)||f.solo)&&Number.isInteger(d.seat)&&d.seat>=0&&d.seat<f.seats.length&&!f.config.bots[d.seat]&&(!f.solo||d.seat===0)?d.seat:-1
   return frame(f,seat)
  }
  let r=await get('current'),now=Date.now(),write=false
@@ -45,6 +42,11 @@ async function processMessage({op,data:d}){
 let queue=Promise.resolve()
 onmessage=e=>{queue=queue.then(async()=>{
  const {key}=e.data
- try{postMessage({key,result:await processMessage(e.data)})}catch(err){postMessage({key,error:err.message})}
+ try{
+  const run=()=>processMessage(e.data)
+  const parallel=['frame','hint'].includes(e.data.op)
+  const result=parallel||!navigator.locks?await run():await navigator.locks.request('vsem-current-table',run)
+  postMessage({key,result})
+ }catch(err){postMessage({key,error:err.message})}
 })}
 

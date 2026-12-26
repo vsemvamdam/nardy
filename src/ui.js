@@ -32,11 +32,37 @@ export const ib=(id,label,ic)=>'<button class="bare" id="'+id+'" title="'+label+
 export const options=(values,v)=>values.map(([x,label])=>'<option value="'+esc(x)+'" '+(String(x)===String(v)?'selected':'')+'>'+esc(label)+'</option>').join('')
 export const select=(id,label,values,v)=>'<label>'+esc(label)+'<select id="'+id+'">'+options(values,v)+'</select></label>'
 export const check=(id,label,value=false)=>'<label class="switch"><input id="'+id+'" type="checkbox" '+(value?'checked':'')+'>'+label+'</label>'
+// WebKit can retain the previous orientation's media rules until the next
+// interaction when the board uses size containment. Re-evaluate its containing
+// block on rotation without recreating the board, focus or the video elements.
+window.addEventListener('resize',()=>{
+ document.body.style.width='min(100%, '+window.innerWidth+'px)'
+})
 const panel=$('panel')
+panel.setAttribute('aria-labelledby','panelTitle')
 export function popup(title,body){
- document.body.append(toastEl);toastEl.hidden=true; panel.innerHTML='<div class="row between"><h2>'+title+'</h2>'+ib('closePanel',T('Закрыть','Close'),'close')+'</div><div class="stack">'+body+'</div>'
+ // Preserve the selected field when changing modes or adding seats. Replacing
+ // the dialog content also resets WebKit's native scroll position and focus.
+ const trigger=panel.open && panel.contains(document.activeElement)?document.activeElement.id:''
+ const top=panel.scrollTop
+ document.body.append(toastEl)
+ toastEl.hidden=true
+ panel.innerHTML='<div class="row between"><h2 id="panelTitle">'+title+'</h2>'+ib('closePanel',T('Закрыть','Close'),'close')+'</div><div class="stack">'+body+'</div>'
+ const start=$('start')
+ if(start){
+  const bar=document.createElement('div')
+  bar.className='startBar'
+  start.replaceWith(bar)
+  bar.append(start)
+  panel.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('chosen'))))
+ }
+ const restore=trigger && trigger!=='closePanel' && $(trigger)
  if(!panel.open)panel.showModal()
- panel.scrollTop=0
+ panel.scrollTop=restore?top:0
+ if(restore && panel.contains(restore)){
+  restore.focus({preventScroll:true})
+  restore.scrollIntoView({block:'nearest'})
+ }
  $('closePanel').onclick=close
 }
 export function close(){panel.close()}
@@ -77,7 +103,7 @@ const callbacks=new Map()
 let worker
 export function local(op,data={}){
  if(!worker){
-  worker=new Worker('/local-worker.js',{type:'module'})
+  worker=new Worker('/local-worker.js?v=1.0.1',{type:'module'})
   worker.onmessage=({data:d})=>{let job=callbacks.get(d.key);callbacks.delete(d.key);if(job)d.error?job.reject(Error(d.error)):job.resolve(d.result)}
   worker.onerror=()=>{for(let x of callbacks.values())x.reject(Error('worker'));callbacks.clear();worker.terminate();worker=null}
  }

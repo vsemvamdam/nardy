@@ -67,6 +67,13 @@ test('Backgammon · cube ownership, refusal, Crawford, post-Crawford',()=>{
  assert.equal(post.crawford,false)
  assert.ok(g.legal({...post,phase:'roll'}).some(m=>m.type==='double'))
 })
+test('Backgammon · no further doubles once a single win decides the match for either side',()=>{
+ const s=position({0:2,23:-2},[0,0],[],{phase:'roll',target:7,cube:4,owner:0,score:[3,4]})
+ assert.deepEqual(g.legal(s),[{type:'roll'}])
+ assert.throws(()=>g.apply(s,{type:'double'}))
+ assert.ok(g.legal({...s,score:[2,4]}).some(m=>m.type==='double'))
+ assert.ok(g.legal({...s,score:[3,2]}).some(m=>m.type==='double'))
+})
 test('Nardy · complete matches at each target, conserved checker counts, rematch',()=>{
  for(const variant of Object.keys(g.variants))for(const target of [1,3,5,7,11]){
    const rng=seed(23+target),ai=seed(3211)

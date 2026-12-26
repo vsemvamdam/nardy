@@ -73,6 +73,22 @@ test('Heads-up button, BB option, timeout, showdown and hidden folded cards',()=
   assert.throws(()=>action(s,'check'))
 })
 
+test('The last big blind rotates correctly entering heads-up after any departure',()=>{
+  for(const variant of Object.keys(g.variants))for(const gone of [0,1,2]){
+    const s=g.create({variant,n:3,mode:'tournament'},()=>0)
+    assert.equal(s.bbSeat,2)
+    g.leave(s,gone)
+    while(s.phase==='play')g.timeout(s)
+    assert.equal(s.phase,'break')
+    action(s,'next')
+    assert.equal(s.bbSeat,gone===0?1:0)
+    assert.equal(s.dealer,gone===2?1:2)
+    assert.equal(s.turn,s.sbSeat)
+    assert.equal(s.sbSeat,s.dealer)
+    assert.equal(sum(s.stacks)+sum(s.paid),sum(s.buyins))
+  }
+})
+
 test('Free refill between hands changes buy-in and preserves net gains',()=>{
   const s=g.create({n:2,hands:2},()=>0)
   assert.throws(()=>action(s,'refill'))
@@ -124,6 +140,20 @@ for(const variant of Object.keys(g.variants))test(variant+' · six levels, two s
   }
 })
 
+test('Resigning after an all-in does not reveal cards or eliminate the only remaining player',()=>{
+  for(const variant of Object.keys(g.variants)){
+    const s=g.create({n:2,variant,mode:'tournament'},()=>0)
+    action(s,'allin')
+    assert.equal(s.stacks[0],0)
+    g.leave(s,0)
+    assert.equal(s.winner,1)
+    assert.deepEqual(s.places,[1,0])
+    assert.deepEqual(s.winners,[1])
+    assert.deepEqual(s.stacks,[980,1020])
+    assert.deepEqual(g.view(s,-1).holes,[[],[]])
+    assert.throws(()=>action(s,'call'))
+  }
+})
 test('Draws split the pot without granting a win to either account',()=>{
   const s=g.create({n:2},()=>0)
   s.holes=[rank('Ac','3h'),rank('2s','7d')]

@@ -23,7 +23,8 @@ async function wait(predicate,reason,timeout=16000){
  throw Error('Timed out · '+reason)
 }
 async function player(deny=false){
- const p=await browser.newPage({viewport:{width:1190,height:840},locale:'ru-RU'})
+ const mobile=process.env.MOBILE==='1'
+ const p=await browser.newPage({viewport:mobile?{width:320,height:568}:{width:1190,height:840},locale:'ru-RU',isMobile:mobile,hasTouch:mobile})
  p.setDefaultTimeout(11000)
  p.on('pageerror',err=>faults.push(err.message))
  p.on('response',async res=>{
@@ -52,7 +53,16 @@ const seat=p=>latest(p)?.seat
 const on=(p,key)=>latest(p)?.members?.find(m=>m.id===latest(p).me)?.[key]
 const known=(p,id)=>latest(p)?.config.id===id
 const active=(p,id)=>known(p,id)&&latest(p).view?.winner===null
-const snap=(p,name)=>p.screenshot({path:dir+'/'+name+'.png'})
+async function snap(p,name){
+ if(process.env.MOBILE==='1'&&!name.includes('spectator')){
+  const clipped=await p.evaluate(()=>[...document.querySelectorAll('.vc-controls button:not([hidden]),#board,#actions button')].filter(el=>{
+   const r=el.getBoundingClientRect()
+   return r.x<0||r.y<0||r.right>innerWidth+1||r.bottom>innerHeight+1
+  }).map(el=>el.id||el.className||el.tagName))
+  assert.deepEqual(clipped,[],name+' mobile controls must fit on screen')
+ }
+ await p.screenshot({path:dir+'/'+name+'.png'})
+}
 async function ready(group,id){
  for(const p of group)await click(p,'#ready')
  await wait(()=>group.every(p=>active(p,id)),id+' ready')
@@ -99,6 +109,10 @@ async function scenario(denied) {
  await wait(()=>seat(b)===1 && latest(a)?.members.length===2,'two seated')
  assert.equal(await b.locator('video').count(),0)
  await Promise.all([media(a,'audio'),media(b,'audio')])
+ if(process.env.REQUIRE_RTC)await wait(async()=>(await Promise.all([a,b].map(p=>p.evaluate(()=>{
+  const audio=document.querySelector('.vc-peer:not(.me) audio')
+  return audio&&!audio.paused&&audio.currentTime>.25
+ })))).every(Boolean),'two-way voice before video')
  await media(a,'video')
  if(denied){
   await click(b,'[data-kind=video]')

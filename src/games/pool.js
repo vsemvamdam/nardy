@@ -56,6 +56,28 @@ function spot(balls,id) {
 const tickRate=180, drag=500, maxSpeed=1990, minSpeed=120
 const speed=power=>minSpeed+(maxSpeed-minSpeed)*power/100
 const packed=balls=>balls.filter(b=>b.inPlay).map(({id,x,y})=>({id,x:round(x),y:round(y)}))
+// On the final tick a collision can push a stationary ball into another
+// stationary ball or a rail. Resolve tiny overlaps without adding energy.
+function settlePositions(balls){
+  for(let pass=0;pass<96;pass++){
+    let changed=false
+    for(let i=0;i<balls.length;i++){
+      const b=balls[i]
+      const x=clamp(b.x,R,W-R),y=clamp(b.y,R,H-R)
+      if(b.x!==x||b.y!==y){b.x=x;b.y=y;changed=true}
+      for(let j=0;j<i;j++){
+        const c=balls[j],dx=b.x-c.x,dy=b.y-c.y
+        if(dx*dx+dy*dy>=D*D)continue
+        const d=Math.hypot(dx,dy),step=(D+.0001-d)/2
+        const sx=d?step*dx/d:step,sy=d?step*dy/d:0
+        b.x+=sx;b.y+=sy;c.x-=sx;c.y-=sy
+        changed=true
+      }
+    }
+    if(!changed)break
+  }
+  for(const b of balls){b.x=clamp(b.x,R,W-R);b.y=clamp(b.y,R,H-R)}
+}
 export function simulate(from,a,variant,record=false) {
   const balls=from.map(({id,x,y})=>({id,x,y,vx:0,vy:0,inPlay:true,rails:0,cross:false}))
   const cue=balls.find(b=>b.id===a.cue)
@@ -118,14 +140,14 @@ export function simulate(from,a,variant,record=false) {
     }
     if(record && ticks%3===2)frames.push(packed(balls))
   }
-  for(const b of balls){b.x=clamp(b.x,R,W-R);b.y=clamp(b.y,R,H-R)}
+  settlePositions(balls.filter(b=>b.inPlay))
   const state=packed(balls)
   if(record)frames.push(state)
   return {balls:state,first,pots,rail:rails.size>0,breakRails:rails.size-Number(rails.has(cue.id)),adequate,frames,ticks}
 }
 function target(s,id=s.turn) {
   const g=s.groups[id]
-  if(!g)return 0
+  if(!g)return s.balls.some(b=>group(b.id))?0:8
   return s.balls.some(b=>group(b.id)===g)?g:8
 }
 const goodTarget=(id,g)=>g===8?id===8:g===0?id!==0&&id!==8:group(id)===g
@@ -440,7 +462,7 @@ export function render(root,v,ctx) {
   const animate=ui.shots===v.shots-1 && !!v.last && !matchMedia('(prefers-reduced-motion: reduce)').matches
   if(reset){
     Object.assign(ui,{shots:v.shots,variant:v.variant,phase:v.phase,power:v.shots?60:100,
-      cue:v.balls[0].id,hand:null,placing:false,aim:0})
+      cue:v.balls[0]?.id??0,hand:null,placing:false,aim:0})
     if(!pyramid)ui.cue=0
     if(v.shots && v.winner===null && !penalty)ui.aim=legal(v)[0]?.angle||0
   }
