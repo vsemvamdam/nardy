@@ -13,5 +13,6 @@ for(const dep of ['chess.js','js-chess-engine','qrcode','dijkstrajs','pngjs']){
  texts.push(dep+'\n'+fs.readFileSync(path.join(dir,lic),'utf8'))
 }
 fs.writeFileSync('dist/licenses.txt',texts.join('\n\n'))
-console.log('VSEM Games v1.0.0')
+console.log('VSEM Games v1.0.1')
 
+await import('./make-icons.js')

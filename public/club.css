@@ -153,29 +153,358 @@ dialog{padding:15px}dialog h2{font-size:1.65rem}
 }
 @media(max-width:370px){.top nav .icon,.intro button .icon{display:none}.tile small{font-size:.75rem}.tile .serif{font-size:1.2rem}.intro h1{font-size:1.62rem}.tiles{gap:8px}.intro button{font-size:.88rem}.tabs button{font-size:.8rem}button{padding:.55rem .65rem}}
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-@media(max-height:530px) and (orientation:landscape){
-.playhead{padding:2px 10px;min-height:38px}
-.playhead button,.playhead button.bare{padding:4px;min-height:34px;font-size:.86rem}
-.playhead strong{font-size:1.15rem}
-.playhead small{display:none}
-#desk{display:grid;grid-template-columns: minmax(0,1fr) 145px;grid-template-rows:auto 1fr auto;padding:3px 8px;gap:3px;max-width:950px}
-#board{grid-column:1;grid-row:1/4}
-#status,#actions,#connection{grid-column:2}
-#status{padding:5px;min-height:0}
-#actions{flex-direction:column}
-#actions button{min-height:34px;font-size:.86rem;padding:5px 8px}
-#desk .vg-race{width:min(100%,max(50dvh,calc((100dvh - 127px)*1.21)))}
-#desk .vg-race .vg-foot{margin-top:7px}
-#desk .vg-foot button{min-height:34px;padding:4px 6px}
-#desk .vg-grid{width:min(100%,calc(100dvh - 95px))}
-#desk .vg-line{margin-bottom:4px;font-size:12px}
+/* Use the safe area in standalone mode and after turning a notched phone. */
+:root{
+ --safe-t:env(safe-area-inset-top,0px);
+ --safe-b:env(safe-area-inset-bottom,0px);
+ --safe-l:env(safe-area-inset-left,0px);
+ --safe-r:env(safe-area-inset-right,0px);
+ --viewport:calc(100dvh - var(--safe-t) - var(--safe-b));
+ -webkit-text-size-adjust:100%;text-size-adjust:100%
 }
-@media(max-width:375px) and (max-height:680px) and (orientation:portrait){
-#desk .seaGame .sg-map{width:43dvh}
-#desk .sg-tools button{font-size:.8rem;padding:4px;min-height:34px}
-#desk .sg-dock{gap:3px}
-#desk .sg-dock button{min-width:30px;min-height:29px}
-#desk .sg-help{font-size:.79rem;margin:3px auto}
-#desk .actions .icon{display:none}
-#desk #status{min-height:31px}
+body{padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l)}
+body:has(#panel[open]){overflow:hidden}
+#toast{bottom:calc(var(--safe-b) + 12px);pointer-events:none;overflow-wrap:anywhere}
+button,.btn{-webkit-tap-highlight-color:transparent}
+.switch{min-height:44px;cursor:pointer}
+.switch input{flex:none}
+#connection:empty{display:none}
+#panel{
+ --pad:20px;max-height:min(94dvh,var(--viewport) - 8px);
+ max-width:calc(100% - var(--safe-l) - var(--safe-r) - 12px);
+ padding:0 var(--pad) var(--pad);scroll-padding:68px 0 16px;overflow:auto
 }
+#panel>.row:first-child{
+ position:sticky;top:0;z-index:4;flex-wrap:nowrap;gap:6px;
+ padding:10px var(--pad);margin:0 calc(-1 * var(--pad)) 12px;
+ border-bottom:1px solid var(--line);background:linear-gradient(105deg,#133f35,#0d332b)
+}
+#panelTitle{min-width:0;overflow-wrap:anywhere}
+#closePanel{min-width:44px;height:44px;padding:0;flex:none}
+#panel .fields{align-items:end}
+#panel :is(select,input[type=text],input[type=password],input[type=number]){font-size:max(16px,1rem)}
+#panel:has(#start){scroll-padding-bottom:78px}
+.startBar{
+ position:sticky;bottom:calc(-1 * var(--pad));padding:9px var(--pad);margin:-5px calc(-1 * var(--pad));z-index:3;
+ border-top:1px solid var(--line);background:#0d342c
+}
+#panel .stack:has(>#instructions)>.row{justify-content:center}
+#panel .stack:has(>#instructions)>.row button{font-size:.88rem;padding-inline:6px}
+#panel .stack:has(>#instructions)>.row .icon{width:17px}
+#panel .chatlog{min-width:0;max-width:100%}
+#panel .chatlog>.box{min-width:0}
+#panel #msg{min-width:7em}
+#panel input[type=file]{padding:.55rem .3rem}
+#panel .row:has(#emoji0){display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#panel .row:has(#emoji0) button{padding:0}
+@media(max-width:520px),(max-height:540px){
+ #panel{--pad:12px;width:min(97%,560px);border-radius:17px;scroll-padding-top:60px}
+ #panel>.row:first-child{padding-block:4px;margin-bottom:10px}
+ #panelTitle{font-size:1.38rem}
+ #panel .stack{gap:10px}
+ #panel .fields{gap:8px}
+ #panel label{font-size:.88rem;gap:3px}
+ #panel select{padding:6px 26px 6px 9px;background-position:right 8px center}
+ #panel .tabs button{padding:5px 3px}
+ #panel #start{min-height:44px}
+ #panel .stack:has(>#instructions)>.row{gap:2px}
+ #panel .stack:has(>#instructions)>.row button{padding-inline:4px}
+}
+@media(max-width:455px){
+ #panel .fields>label:has(:is(#variant,#opt-clock,#opt-mode,#opt-teams,#opt-growth,#opt-hands,#count,#opt-target,#opt-timer)){grid-column:1/-1}
+ #panel .fields:has(#bot1){grid-template-columns:1fr}
+ #panel .fields:has(#bot1:not(:only-child)) label{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:9px}
+}
+@media(max-width:391px){
+ #panel .stack:has(>#instructions)>.row .icon{display:none}
+ #panel #submit{padding-inline:8px}
+}
+/* The board gets the space that is left after the actual header and call bar.
+   Container heights update when media starts and when browser chrome moves. */
+#app:has(#desk){display:flex;flex-direction:column;height:var(--viewport)}
+#app:has(#desk)>:is(.playhead,#callSlot){flex:none;width:100%}
+#app>#desk{flex:1 1 0;min-height:0;width:100%;container-type:size;justify-content:safe center}
+#status{overflow-wrap:anywhere;max-width:100%}
+#board{flex-shrink:0}
+#actions,.playhead>.row{flex-shrink:0}
+#desk .vg-grid{width:min(100%,max(200px,100cqh - 175px),650px)}
+#desk .vg-race{width:min(100%,max(238px,(100cqh - 210px)*1.21),730px)}
+#desk .vg-line{gap:4px}
+#desk .vg-foot{margin-top:10px}
+#desk .vg-foot button{min-height:42px}
+#desk .seaGame .sg-map{max-width:min(100%,max(185px,100cqh - 186px),54dvh)}
+#desk .poolGame .pg-wrap{width:min(100%,max(245px,(100cqh - 238px) * 1.8))}
+#desk .poolGame .pg-row select{padding-right:25px;background-position:center right 5px}
+#desk .poolGame .pg-row output{font-size:.9rem}
+#desk .poolGame input[type=range]{width:clamp(88px,22vw,192px)}
+#desk .felt .line{overflow:visible;max-height:none}
+#desk .felt .dmHand.dmMany{max-height:calc(var(--half)*4 + 36px);overflow:auto}
+#desk .felt .poker .mini{flex-wrap:nowrap}
+#desk .felt .poker .pp{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1px 4px}
+#desk .felt .poker .pp small{max-width:100%;overflow-wrap:anywhere}
+#desk .felt .poker .pp .mini{flex-basis:100%}
+#desk .felt .poker .pot{overflow-wrap:anywhere}
+#desk .felt .controls button{min-height:44px}
+#desk .felt .controls button:hover{border-color:#e7c383a6}
+#desk .felt :is(.drHand,.dmHand){scroll-padding:8px}
+#desk .felt .dmHand{padding-top:8px}
+@media(max-width:820px){
+ .playhead strong{font-size:1.15rem}
+ .playhead .bare{padding:6px;min-width:40px}
+ #desk .vg-grid{width:min(100%,max(200px,100cqh - 153px),635px)}
+ #desk .vg-race{width:min(100%,max(228px,(100cqh - 186px)*1.21),680px)}
+ #desk .vg-foot{gap:5px}
+ #desk .actions{gap:4px}
+}
+@media(max-width:520px){
+ .top nav button{min-height:44px}
+ .intro:has(#resume) #resume{order:-1}
+ .intro>div:has(#resume){display:grid;grid-template-columns:1fr 1fr}
+ .intro>div:has(#resume)>#resume{grid-column:1/-1}
+ .intro>div:has(#resume)>button{padding-inline:4px}
+ .playhead:has(#share) .grow{min-width:0}
+ .playhead:has(#share) strong{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+ .playhead:has(#share) .row{gap:2px}
+ #share{font-size:.8rem;gap:4px;font-variant-numeric:tabular-nums}
+ #status{gap:6px;font-size:.95rem;min-height:34px}
+ #desk .actions button{padding:6px;font-size:.86rem}
+ #desk .actions:has(:is(#hint,#switch)) .icon{display:none}
+ #desk .vg-line{font-size:clamp(.77rem,3.52vw,.9rem)}
+ #desk .vg-foot button{padding:.45em .68em}
+ #desk .felt .controls{gap:5px}
+ #desk .felt .controls button{padding-inline:8px}
+ #desk .felt .poker .pp .mini{--cw:18px;--ch:25px}
+ #desk .felt .poker .pp .mini .vcard+.vcard{margin-left:-4px}
+ #desk .felt .poker .pp{padding:4px;gap:2px}
+ #desk .felt .drPlayer{max-width:48%}
+ #desk .felt .drPlayer b{max-width:22vw}
+ #desk .felt .dmPlayer{padding:5px}
+ #desk .felt .dmPlayer b{max-width:25vw}
+ #desk .felt .dmChain{min-height:clamp(80px,19cqh,185px)}
+ #desk .felt .dmHand{margin-top:6px}
+}
+@media(max-width:390px){
+ .playhead{gap:4px;padding-inline:4px}
+ .playhead:has(#share) strong{font-size:.99rem}
+ #share>span{width:1px;height:1px;position:absolute;clip-path:inset(50%);overflow:hidden}
+ #share{min-width:40px;padding-inline:4px}
+ #desk .actions .icon{display:none}
+ #desk .actions button{font-size:.8rem;padding:5px 6px}
+ #desk .actions:has(:is(#switch,#hint)) button{font-size:.76rem;padding-inline:4px}
+ #desk .vg-foot{gap:4px;font-size:.86rem}
+ #desk .vg-foot button{font-size:.84rem}
+ #desk .felt .poker .pp{padding:3px 1px}
+ #desk .felt .poker .pp b{font-size:.76rem}
+ #desk .felt .poker .pp .mini .vcard+.vcard{margin-left:-6px}
+ #desk .felt .controls input{width:5em}
+ #desk .felt .drTable .drPlayer{font-size:12px;padding:5px;gap:3px}
+ #desk .felt .drTable .drPlayer b{max-width:20vw}
+ #desk .felt .drTable .drInfo{margin:5px auto}
+}
+@media(max-width:680px) and (orientation:portrait){
+ #desk .seaGame .sg-map{max-width:100%;width:min(100%,max(192px,100cqh - 286px))}
+ #desk .seaGame .sg-wrap:not(:has(.sg-side)) .sg-map{width:min(100%,max(200px,100cqh - 215px))}
+ #desk .sg-tools{gap:4px}
+ #desk .sg-help{margin:4px auto;font-size:.81rem}
+ #desk .seaGame .sg-tools button{min-height:40px;font-size:.83rem;padding:5px}
+ #desk .seaGame .sg-dock{gap:4px}
+ #desk .seaGame .sg-dock button{min-height:34px;min-width:34px;padding:.25rem .4rem}
+}
+@media(max-width:640px) and (orientation:portrait){
+ #desk .poolGame .pg-wrap{width:min(100%,max(130px,(100cqh - 226px) * .54))}
+ #desk .poolGame button{min-height:42px;min-width:42px}
+ #desk .poolGame .pg-shot{min-width:78px}
+}
+@container (max-height:505px) and (max-width:510px){
+ #desk #status{min-height:28px;font-size:.88rem}
+ #desk .seaGame .sg-top{font-size:.8rem}
+ #desk .seaGame .sg-dock button{min-width:30px;min-height:30px;padding:3px 4px;letter-spacing:0}
+ #desk .seaGame .sg-tools button{min-height:36px}
+ #desk .seaGame .sg-map{width:min(100%,max(185px,100cqh - 263px))}
+ #desk .felt .poker{--cw:clamp(34px,8.2cqh,44px);--ch:calc(var(--cw) * 1.41);padding:7px}
+ #desk .felt .poker .pot{padding:4px 0}
+ #desk .felt .poker .line.board{margin-top:5px;padding:2px 0}
+ #desk .felt .poker .pplayers{max-height:max(60px,100cqh - 387px);overflow:auto;margin:4px auto}
+ #desk .felt .poker .pp{gap:1px;padding-block:2px;font-size:.78rem}
+ #desk .felt .controls input,#desk .felt .controls button{min-height:39px}
+ #desk .felt .controls{margin-top:4px}
+ #desk .felt .poker~.caption{font-size:.74rem}
+ #desk .felt .drPlay{margin:4px auto}
+ #desk .felt .drHand.drMany{max-height:calc(var(--ch) + 28px);flex-wrap:nowrap;justify-content:safe center}
+ #desk .felt .dmChain{min-height:70px}
+}
+/* In landscape, keep the game within thumb reach. Wide tables use the bottom
+   row for general actions, square boards keep a short rail on their right. */
+@media(orientation:landscape) and (max-height:620px){
+ .topinner{width:97%;min-height:54px;gap:5px;padding-block:3px}
+ .top nav{order:0;width:auto}
+ .top nav button{font-size:.83rem;padding-inline:6px}
+ .top nav button .icon,.profilebtn .clip{display:none}
+ .brand{font-size:1.08rem;gap:3px}
+ .brand img{width:31px}
+ .user .bare{padding:4px}
+ .profilebtn{padding:3px;background:none;border:0}
+ .lobby{width:96%}
+ .intro{flex-direction:row;padding-block:13px;gap:8px}
+ .intro h1{font-size:clamp(1.2rem,3.6vw,2rem)}
+ .intro>div{justify-content:flex-end;width:auto}
+ .intro button{font-size:.87rem;padding:5px 9px;min-height:41px}
+ .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+ .tile{padding:12px 3px;border-radius:15px}
+ .tile .illustration{height:clamp(84px,14vw,168px)}
+ .tile .serif{font-size:clamp(1.09rem,2.55vw,1.45rem)}
+ .tile small{font-size:.74rem;line-height:1.2}
+ .tile .capacity{font-size:.7rem;right:8px;top:6px}
+ .playhead{padding:2px 6px;min-height:40px}
+ .playhead button,.playhead button.bare{padding:4px;min-height:36px;min-width:38px;font-size:.86rem}
+ .playhead strong{font-size:1.1rem}
+ .playhead small{display:none}
+ #desk{display:grid;grid-template-columns:minmax(0,1fr) 140px;grid-template-rows:auto minmax(min-content,1fr) auto;align-content:start;gap:4px;padding:3px 6px}
+ #board{grid-column:1;grid-row:1/4}
+ #status,#actions,#connection{grid-column:2}
+ #desk #status{padding:0;min-width:0;gap:4px;min-height:30px;font-size:.87rem}
+ #desk #actions{gap:3px;flex-direction:column}
+ #desk #actions button{font-size:.85rem;padding:5px 7px;min-height:37px}
+ #desk .vg-grid{width:min(100%,max(153px,100cqh - 47px))}
+ #desk .vg-race{width:min(100%,max(188px,(100cqh - 68px)*1.21))}
+ #desk .vg-line{font-size:.76rem;gap:2px;line-height:1.15;margin-bottom:4px}
+ #desk .vg-foot{margin-top:8px;gap:3px}
+ #desk .vg-foot button{min-height:36px;font-size:.8rem;padding:4px 6px}
+ #desk:has(.lounge,.felt,.poolGame,.seaGame){grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(min-content,1fr) auto auto;align-content:start}
+ #desk:has(.lounge,.felt,.poolGame,.seaGame) #board{grid-column:1/-1;grid-row:1}
+ #desk:has(.lounge,.felt,.poolGame,.seaGame) #status{grid-column:1;grid-row:2}
+ #desk:has(.lounge,.felt,.poolGame,.seaGame) #actions{grid-column:2;grid-row:2;flex-direction:row}
+ #desk:has(.lounge,.felt,.poolGame,.seaGame) #connection{grid-column:1/-1;grid-row:3}
+ #desk .lounge{gap:5px}
+ #desk .lounge .illustration{display:none}
+ #desk .lounge .player{padding:5px 8px}
+ #desk .lounge button{min-height:40px;padding:6px}
+ #desk .poolGame{display:flex;align-items:center;justify-content:center;gap:10px}
+ #desk .poolGame .pg-wrap{width:min(100% - 198px,max(220px,(100cqh - 49px)*1.8));margin:0}
+ #desk .poolGame .pg-info{flex:1;max-width:270px;min-width:0}
+ #desk .poolGame .pg-row{gap:5px}
+ #desk .poolGame input[type=range]{width:clamp(72px,14vw,138px)}
+ #desk .seaGame .sg-map{max-width:min(47%,max(142px,100cqh - 95px))}
+ #desk .seaGame .sg-wrap:has(.sg-side) .sg-map{max-width:min(45%,max(145px,100cqh - 73px))}
+ #desk .seaGame .sg-wrap{gap:10px}
+ #desk .seaGame .sg-side{max-width:min(54%,342px)}
+ #desk .seaGame .sg-top{font-size:.78rem;margin:2px auto}
+ #desk .seaGame .sg-tools,#desk .seaGame .sg-dock{gap:4px;margin:4px auto}
+ #desk .seaGame .sg-tools button{min-height:36px;padding:4px 6px}
+ #desk .seaGame .sg-help{font-size:.8rem;margin:4px auto}
+ #desk .felt:has(.poker):has(.controls){display:grid;grid-template-columns:minmax(0,1fr) minmax(138px,26%);align-items:center;gap:6px 10px}
+ #desk .felt .poker{grid-row:1/3;padding:6px;margin:3px 4px 6px;--cw:clamp(29px,12cqh,45px);--ch:calc(var(--cw)*1.4)}
+ #desk .felt .poker .pplayers{margin:4px auto;max-height:max(43px,100cqh - 218px);overflow:auto}
+ #desk .felt .poker .pp{padding:3px 2px;font-size:.8rem}
+ #desk .felt .poker .mini{--cw:17px;--ch:22px}
+ #desk .felt .poker .mini .vcard+.vcard{margin-left:-3px}
+ #desk .felt .poker .line.board{padding:0;margin-top:4px}
+ #desk .felt .poker .pot{padding:4px 0}
+ #desk .felt .poker~.caption{margin:0;font-size:.73rem}
+ #desk .felt .controls{margin:0;gap:4px}
+ #desk .felt .controls button,#desk .felt .controls input{font-size:.84rem;min-height:36px;padding:5px 7px}
+ #desk .felt .controls input{font-size:16px;width:4.5em}
+ #desk .felt .dmChain{min-height:clamp(50px,21cqh,93px);margin:4px auto}
+ #desk .felt .dmHand{--half:clamp(28px,10cqh,40px);margin-top:0}
+ #desk .felt .dmPlayer,#desk .felt .drPlayer{padding:3px 7px;font-size:.8rem}
+ #desk .felt .dmHeader{margin-top:2px}
+ #desk .felt .drPlay{min-height:54px}
+ #desk .felt .dmTable,#desk .felt .drTable{padding:6px;margin-bottom:6px}
+}
+@media(orientation:landscape) and (max-width:740px){
+ .intro h1{font-size:1.22rem}
+ .intro:has(#resume) h1{display:none}
+ .intro>div:has(#resume){justify-content:center;width:100%}
+ .intro button .icon{display:none}
+ #desk #actions button{font-size:.8rem;padding:4px 6px}
+ #desk:has(.lounge,.felt,.poolGame,.seaGame) #actions button .icon{display:none}
+ #desk .poolGame .pg-row label{font-size:.8rem}
+ #desk .felt .poker .pp .mini .vcard+.vcard{margin-left:-5px}
+}
+@media(orientation:landscape) and (max-height:380px){
+ #desk .vg-line{font-size:.7rem}
+ #desk #actions{display:grid;grid-template-columns:1fr 1fr;align-content:center}
+ #desk #actions button{padding:4px}
+ #desk #actions .icon{display:none}
+ #desk #actions #resign:last-child{grid-column:1/-1}
+ #desk:has(.lounge,.felt,.poolGame,.seaGame) #actions{display:flex}
+ #desk .vg-race{width:min(100%,max(165px,(100cqh - 76px)*1.21))}
+ #desk .vg-race .vg-line{display:grid;grid-template-columns:1fr auto;gap:2px 4px;margin-bottom:2px}
+ #desk .vg-line b{grid-column:2;grid-row:1/3}
+ #desk .vg-race .vg-foot{margin-top:6px}
+ #desk .vg-race .vg-foot span{font-size:.68rem}
+ #desk #actions button,.playhead button{min-height:36px}
+ #desk .vg-race .vg-foot [data-stats]{font-size:.72rem}
+ #desk .poolGame .pg-row{gap:3px;margin:3px auto}
+ #desk .poolGame .pg-row button{min-height:36px}
+ #desk .seaGame .sg-top{font-size:.7rem}
+ #desk .seaGame .sg-tools button{font-size:.75rem;padding:4px}
+ #desk .seaGame .sg-dock button{min-height:31px}
+ #desk .seaGame .sg-help{font-size:.75rem}
+ #desk .seaGame .sg-dock{max-width:100%}
+ #desk .vg-foot{font-size:.75rem}
+ #desk .vg-foot button{min-height:34px;font-size:.75rem;padding:4px}
+ #desk .felt .drInfo{margin:4px 0}
+ #desk .felt .dmChain{min-height:40px}
+ #desk .felt .dmPlayer b,#desk .felt .dmPlayer span{display:inline}
+ #desk .felt .dmHand{padding-bottom:4px}
+ #desk .felt .dmTable,#desk .felt .drTable{font-size:.8rem}
+}
+@container (max-height:265px) and (min-width:480px){
+ #desk .felt .poker{padding:2px 4px;margin-block:1px 5px;--cw:27px;--ch:37px}
+ #desk .felt .poker .line.caption{line-height:1.1}
+ #desk .felt .poker .pplayers .pp{padding-block:1px}
+ #desk .felt .poker .pplayers{max-height:max(31px,100cqh - 191px);margin-block:2px}
+ #desk .felt .poker .line.board{margin-top:2px}
+ #desk .felt .poker~.controls{gap:3px}
+ #desk .felt .poker~.caption{font-size:.7rem}
+ #desk .felt .poker~.controls :is(button,input){padding:3px 5px;min-height:35px}
+ #desk .felt .drTable,#desk .felt .dmTable{padding:4px}
+ #desk .felt .drPlay{min-height:42px;margin:3px auto}
+ #desk .felt .drTable{--cw:24px;--ch:33px}
+ #desk .felt .drInfo{margin:3px 0}
+ #desk .felt .dmHeader{margin-top:1px}
+ #desk .felt .dmChain{margin:2px auto;min-height:32px}
+ #desk .felt .dmHand{padding-top:5px}
+ #desk .felt .dmPlayer,#desk .felt .drPlayer{padding-block:2px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #desk .felt:has(.poker):has(.controls){grid-template-columns:minmax(0,1fr) clamp(198px,28%,246px)}
+ #desk .felt:has(.dmTable,.drTable){display:grid;grid-template-columns:minmax(0,1fr) min(39%,285px);gap:4px 8px}
+ #desk .felt :is(.dmTable,.drTable){grid-row:1/3;align-self:center;overflow:auto;max-height:calc(100cqh - 56px)}
+ #desk .felt .drHand,#desk .felt .dmHand{align-self:center;gap:5px;max-height:calc(100cqh - 96px);overflow:auto}
+ #desk .felt .dmHand{--half:clamp(28px,10cqh,39px)}
+ #desk .felt :is(.dmHand,.drHand)~.controls{align-self:start;overflow:auto;max-height:calc(100cqh - 155px)}
+ #desk .felt .dmChain{min-height:45px}
+ #desk .felt .dmPlayer span{padding-inline-start:.24rem}
+ #desk .felt .drPlayer b{max-width:84px}
+ #desk .felt .drPlay{margin-block:5px}
+ #desk .felt .dmTable .dmPlayer{max-width:48%;font-size:.76rem}
+}
+@container (max-height:270px) and (min-width:480px){
+ #desk .felt .dmHand{--half:27px;gap:4px}
+ #desk .felt .drHand{--cw:30px;--ch:43px}
+ #desk .felt .dmTable .dmChain{min-height:38px}
+ #desk .felt .dmTable .dmStack{--half:16px}
+ #desk .felt .poker .pot{padding:2px 0}
+}
+@media (orientation:landscape) and (max-height:620px){
+ #desk:has(.vg-race,.vg-grid) #status{align-self:start;align-content:center}
+ #desk:has(.vg-grid) #status:has(.clock){display:grid;grid-template-columns:auto auto;justify-content:center}
+ #desk:has(.vg-grid) #status .gold,#desk:has(.vg-grid) #status small{grid-column:1/-1}
+ #desk:has(.vg-grid) #status .clock{font-size:.83rem;padding:4px 7px}
+ #desk .felt:not(:has(.controls)) .poker~.caption{margin-top:0;font-size:.73rem}
+}
+/* Keep all four Omaha hole cards visible at showdown, including seats with
+   a blind badge. On short screens the other hands sit beside the community. */
+#desk .felt .poker .pp>div{min-width:0;max-width:100%}
+#desk .felt:not(:has(.controls)) .poker:has(.mini) .pplayers{max-height:max(100px,100cqh - 298px)}
+@media(orientation:landscape) and (max-height:500px){
+ #desk .felt:not(:has(.controls)) .poker:has(.mini){display:grid;grid-template-columns:56% minmax(0,1fr);column-gap:8px;align-items:center}
+ #desk .felt:not(:has(.controls)) .poker:has(.mini) .pplayers{grid-row:1/6;max-height:calc(100cqh - 96px);margin:0}
+ #desk .felt .poker:has(.mini) .pplayers .pp{gap:1px}
+ #desk .felt .poker .pplayers .pp .mini .vcard+.vcard{margin-left:-5px}
+}
+/* Keep the hit target still under a pointer resting close to a card edge. */
+#desk .felt .drHand .drCan:not(.drChosen)>.vcard:hover,
+#desk .felt .dmHand button.dmTile:is(:hover,:focus-visible){transform:none;outline:2px solid #98eeca;outline-offset:1px}

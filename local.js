@@ -16,7 +16,7 @@ createServer(async(req,res)=>{
  }
  if(!/^\/[\w.\-]*$/.test(url.pathname))throw Error()
  const path=url.pathname==='/'?'/index.html':url.pathname
- const type={js:'text/javascript',css:'text/css',html:'text/html',webmanifest:'application/manifest+json',svg:'image/svg+xml',txt:'text/plain'}[path.split('.').pop()]
+ const type={js:'text/javascript',css:'text/css',html:'text/html',webmanifest:'application/manifest+json',png:'image/png',svg:'image/svg+xml',txt:'text/plain'}[path.split('.').pop()]
  if(!type)throw Error()
  let bytes=readFileSync('dist'+path)
  res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-cache'});res.end(bytes)
