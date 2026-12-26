@@ -1,3 +1,4 @@
+import {waitMedia} from './wait-media.js'
 import {chromium} from 'playwright'
 import {readFileSync} from 'node:fs'
 import {sqlite} from '../src/sqlite.js'
@@ -70,7 +71,7 @@ try{
  await assertMobile(pages[0])
  await Promise.all(pages.map(p=>p.locator('[data-kind=audio]').tap()))
  await Promise.all(pages.map(p=>p.waitForFunction(count=>document.querySelectorAll('.vc-peer:not(.pending)').length===count,n,{timeout:26000})))
- const audioLive=async p=>p.waitForFunction(async expected=>{
+ const audioLive=async p=>waitMedia(p,async expected=>{
   const elements=[...document.querySelectorAll('.vc-peer:not(.me) audio')]
   const calls=window.calls.filter(c=>c.connectionState==='connected')
   if(elements.length!==expected||calls.length!==expected||!elements.every(el=>el.currentTime>.2&&!el.paused&&!el.muted))return false
@@ -103,12 +104,12 @@ try{
   await page.waitForFunction(id=>document.querySelector('.me video').srcObject.getVideoTracks()[0]?.getSettings().deviceId===id,other)
   assert(await page.evaluate(()=>window.acquired.filter(t=>t.kind==='video'&&t.readyState==='ended').length===1))
   await page.locator('.vc-close').tap()
-  await pages[1].waitForFunction(async()=>[...(await window.calls.at(-1).getStats()).values()].some(s=>s.type==='inbound-rtp'&&s.kind==='video'&&s.framesDecoded>10))
+  await waitMedia(pages[1],async()=>[...(await window.calls.at(-1).getStats()).values()].some(s=>s.type==='inbound-rtp'&&s.kind==='video'&&s.framesDecoded>10))
   console.log('Mobile camera switch, old track stopped, zoom and decoded video OK')
  }
  if(n===9&&process.env.ALL_CAMERAS==='1'){
   await Promise.all(pages.slice(1).map(p=>p.locator('[data-kind=video]').tap()))
-  await Promise.all(pages.map(p=>p.waitForFunction(async()=>{
+  await Promise.all(pages.map(p=>waitMedia(p,async()=>{
    const calls=window.calls.filter(c=>c.connectionState==='connected')
    const frames=await Promise.all(calls.map(async pc=>[...(await pc.getStats()).values()].some(s=>s.type==='inbound-rtp'&&s.kind==='video'&&s.framesDecoded>2)))
    return frames.length===8&&frames.every(Boolean)

@@ -1,3 +1,4 @@
+import {waitMedia} from './wait-media.js'
 // Requires the same disposable dependency as rtc-stage.js:
 // npm install --prefix .cache/ice --ignore-scripts node-turn@0.0.6
 // No hardware, real room, public relay, SDP logs or recordings.
@@ -75,7 +76,7 @@ const tap=(p,selector)=>p.locator(selector).tap()
 async function check(p,forced=true){
  await p.waitForSelector('.vc-peer:not(.me):not(.pending)')
  if(await p.locator('.vc-play').isVisible())await tap(p,'.vc-play')
- await p.waitForFunction(async only=>{
+ await waitMedia(p,async only=>{
   const pc=window.calls.findLast(item=>item.connectionState!=='closed')
   if(!pc||pc.connectionState!=='connected')return false
   const media=kind=>document.querySelector('.vc-peer:not(.me) '+kind)
