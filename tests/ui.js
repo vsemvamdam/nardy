@@ -48,6 +48,12 @@ async function run(name){
    await click(page,'#settings');await click(page,'#set')
    await click(page,'#log');await click(page,'#replay')
    await page.waitForSelector('#repBoard > :not(style)')
+   if(['chess','checkers'].includes(id)){
+    const first=()=>page.locator('#repBoard [data-square]').first().getAttribute('data-square')
+    const original=await first()
+    await click(page,'#repBoard [data-flip]')
+    assert.notEqual(await first(),original)
+   }
    await click(page,'#closePanel')
    await page.reload();await page.waitForSelector('#board > :not(style)')
    await click(page,'#resign');await click(page,'#confirm')
