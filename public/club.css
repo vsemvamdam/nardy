@@ -508,3 +508,15 @@ button,.btn{-webkit-tap-highlight-color:transparent}
 /* Keep the hit target still under a pointer resting close to a card edge. */
 #desk .felt .drHand .drCan:not(.drChosen)>.vcard:hover,
 #desk .felt .dmHand button.dmTile:is(:hover,:focus-visible){transform:none;outline:2px solid #98eeca;outline-offset:1px}
+
+/* The first ship may point either way. Reserve space for the longer label
+   even with wider fallback fonts so Ready cannot wrap to another row. */
+@media (orientation:portrait) and (max-width:390px){
+ #desk .seaGame .sg-side{width:100%}
+ #desk .seaGame .sg-tools{display:grid;grid-template-columns:24fr 36fr 18fr 22fr}
+ #desk .seaGame .sg-tools button{min-width:0;padding-inline:2px;font-size:clamp(.74rem,3.72vw,.83rem);letter-spacing:normal}
+ #desk .seaGame .sg-dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+ #desk .seaGame .sg-dock:has([data-k="13"]){grid-template-columns:1.5fr 1.2fr 1.2fr 1fr 1fr 1fr 1fr}
+ #desk .seaGame .sg-dock button{padding-inline:0;min-width:0;letter-spacing:0}
+ #desk .seaGame .sg-dock:has([data-k="13"]) button{font-size:min(4.45vw,1rem)}
+}

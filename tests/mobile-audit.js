@@ -33,7 +33,7 @@ async function check(p,name,id,width,height){
   return {top:board.y,bottom:board.bottom,actions:actions.bottom,status:status.y,header:header.bottom,width:board.width,height:board.height,overflow:document.body.scrollWidth-innerWidth,clipped}
  })
  const diagnostic=JSON.stringify({name,id,viewport:[width,height],...info})
- if(shots&&[320,568,390,844].includes(width))await p.screenshot({path:shots+'/'+name+'-'+id+'-'+width+'.png'})
+ if(shots&&ids.includes(id)&&[320,568,390,844].includes(width))await p.screenshot({path:shots+'/'+name+'-'+id+'-'+width+'.png'})
  assert.ok(info.width>=200&&info.height>=70&&info.top>=info.header-1&&info.status>=info.header-1&&info.bottom<=height+1&&info.actions<=height+1&&info.overflow<=1,diagnostic)
  assert.deepEqual(info.clipped,[],diagnostic)
 }
@@ -61,6 +61,34 @@ async function move(p,id){
  await tap(p,'#log')
  await p.locator('#log1').waitFor()
  await tap(p,'#closePanel')
+}
+// The opening direction is random, and its longer Russian label used to
+// push Ready to a new line in Chromium on Linux. Exercise both explicitly.
+async function fleets(p,name){
+ for(const variant of ['classic','expanded']){
+  await resize(p,320,568)
+  await tap(p,'#game-sea')
+  await tap(p,'#mode-local')
+  await p.locator('#variant').selectOption(variant)
+  await tap(p,'#start')
+  await tap(p,'#showHand')
+  await tap(p,'[data-a=clear]')
+  for(const label of ['Горизонталь','Вертикаль']){
+   if(label==='Вертикаль')await tap(p,'[data-a=rotate]')
+   assert.equal(await p.locator('[data-a=rotate]').innerText(),label)
+   for(const [w,h] of [[320,568],[375,667],[390,844]]){
+    await check(p,name,'fleet-'+variant+'-'+label,w,h)
+    const fit=await p.evaluate(()=>{
+     const buttons=[...document.querySelectorAll('.sg-tools button,.sg-dock button')]
+     const lines=new Set([...document.querySelectorAll('.sg-tools button')].map(el=>el.offsetTop))
+     return lines.size===1&&buttons.every(el=>el.scrollWidth<=el.clientWidth+1)
+    })
+    assert.ok(fit,[name,variant,label,w].join(' '))
+   }
+  }
+  await tap(p,'#back')
+ }
+ console.log(name,'both fleets, two orientations per ship, 12 additional layouts passed')
 }
 async function run(name){
  const browser=await pw[name].launch()
@@ -96,6 +124,8 @@ async function run(name){
    assert.deepEqual(errors,[])
    console.log(name,id,'touch and',sizes.length,'layouts OK')
   }
+  await fleets(p,name)
+  assert.deepEqual(errors,[])
   console.log(name,total,'layouts, 8 moves and 9th-seat configuration passed')
  }finally{await browser.close()}
 }
