@@ -1,0 +1,23 @@
+name: VSEM TURN network checks
+on:
+  push:
+    branches: [qa/relay-102]
+permissions:
+  contents: read
+jobs:
+  relay:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install chromium
+      - name: Test publicly configured relay
+        run: node tests/turn-reach.js
