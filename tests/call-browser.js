@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 // A synthetic device is compulsory here. No real microphone or camera.
 const n=Number(process.env.PEERS||2)
 const db=sqlite(),errors=[]
-const browser=await chromium.launch({args:['--use-fake-device-for-media-stream=device-count=2','--use-fake-ui-for-media-stream']})
+const browser=await chromium.launch({args:['--use-fake-device-for-media-stream=device-count=4','--use-fake-ui-for-media-stream']})
 const url='http://127.0.0.1:4173'
 let code
 async function send(user,op,data={}) {
@@ -98,13 +98,28 @@ try{
   await page.locator('.vc-options').tap()
   await page.locator(selector).waitFor()
   const old=await page.locator(selector).inputValue()
-  const other=await page.locator(selector).evaluate((el)=>[...el.options].find(o=>o.value!==el.value)?.value)
+  // Chromium fake devices 0 and 3 model standard I420 cameras.
+  // Index 1 is a 16-bit depth sensor and index 2 uses MJPEG.
+  const other=await page.locator(selector).evaluate(el=>[el.options[0],el.options[3]].find(o=>o&&o.value!==el.value)?.value)
   assert(other&&other!==old)
   await page.locator(selector).selectOption(other)
   await page.waitForFunction(id=>document.querySelector('.me video').srcObject.getVideoTracks()[0]?.getSettings().deviceId===id,other)
   assert(await page.evaluate(()=>window.acquired.filter(t=>t.kind==='video'&&t.readyState==='ended').length===1))
   await page.locator('.vc-close').tap()
-  await waitMedia(pages[1],async()=>[...(await window.calls.at(-1).getStats()).values()].some(s=>s.type==='inbound-rtp'&&s.kind==='video'&&s.framesDecoded>10))
+  await page.waitForFunction(id=>window.calls.some(pc=>pc.connectionState==='connected'&&
+   pc.getSenders().some(s=>s.track?.kind==='video'&&s.track.getSettings().deviceId===id)),other)
+  const decoded=async()=>{
+   const pc=window.calls.find(c=>c.connectionState==='connected')
+   const stat=[...(await pc.getStats()).values()].find(s=>s.type==='inbound-rtp'&&s.kind==='video')
+   return stat?.framesDecoded||0
+  }
+  const beforeSwitch=await pages[1].evaluate(decoded)
+  const afterSwitch=await waitMedia(pages[1],async n=>{
+   const pc=window.calls.find(c=>c.connectionState==='connected')
+   const stat=[...(await pc.getStats()).values()].find(s=>s.type==='inbound-rtp'&&s.kind==='video')
+   return stat?.framesDecoded>n+10&&stat.framesDecoded
+  },beforeSwitch)
+  console.log('Decoded additional frames after camera replacement',afterSwitch-beforeSwitch)
   console.log('Mobile camera switch, old track stopped, zoom and decoded video OK')
  }
  if(n===9&&process.env.ALL_CAMERAS==='1'){

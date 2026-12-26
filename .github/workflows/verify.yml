@@ -33,11 +33,6 @@ jobs:
           node tests/room-ui.js
           node tests/multiplayer.js
           node tests/evening.js
-      - name: Mobile audio and video through a disposable local relay
-        run: |
-          npm install --prefix .cache/ice --ignore-scripts node-turn@0.0.6
-          PEERS=2 node tests/rtc-stage.js
-          MOBILE=1 node tests/rtc-stage.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -72,6 +67,21 @@ jobs:
         run: ENTRY=pages SHOTS=live-check node tests/public.js
       - name: Verify live voice and two-way camera with synthetic sources
         run: node tests/live-call.js
+
+  mobile-rtc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm run build
+      - run: npx playwright install chromium
+      - name: Mobile audio and video through a disposable local relay
+        run: |
+          npm install --prefix .cache/ice --ignore-scripts node-turn@0.0.6
+          MOBILE=1 node tests/rtc-stage.js
 
   real-coturn:
     runs-on: ubuntu-24.04
