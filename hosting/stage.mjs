@@ -15,7 +15,16 @@ for (const migration of journal.entries) {
  for(const s of sql.replaceAll('--> statement-breakpoint','').split(';').map(v=>v.trim()).filter(Boolean))await db.prepare(s).run()
 }
 const page=await mf.dispatchFetch('https://nardy.test/')
-assert.match(await page.text(),/VSEM Games/)
+const html=await page.text()
+assert.match(html,/VSEM Games/)
+assert.ok(html.includes('club.js?v=1.0.1'))
+const status=await mf.dispatchFetch('https://nardy.test/api/vsem')
+assert.equal((await status.json()).version,'1.0.1')
+for(const file of ['touch.png','icon-192.png','icon-512.png','club.js?v=1.0.1','club.css?v=1.0.1','local-worker.js?v=1.0.1']){
+ const asset=await mf.dispatchFetch('https://nardy.test/'+file)
+ assert.equal(asset.status,200,file)
+ assert.ok((await asset.arrayBuffer()).byteLength>300)
+}
 const req=async(token,op,data={})=>{
  const res=await mf.dispatchFetch('https://nardy.test/api/vsem',{method:'POST',headers:{'Content-Type':'application/json','X-Vsem':token.repeat(64)},body:JSON.stringify({op,...data})})
  const value=await res.json()

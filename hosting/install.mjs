@@ -3,7 +3,9 @@ import path from 'node:path'
 const base=process.argv[2]
 const host=JSON.parse(fs.readFileSync(path.join(base,'.openai/hosting.json')))
 if(host.d1!=='DB'||host.project_id!=='appgprj_6ac7f3986b7481919998b9d114a52237')throw Error('wrong host')
+const entries=['club.js','local-worker.js'].map(x=>fs.readFileSync('dist/'+x,'utf8')).join('\n')
 for(let file of fs.readdirSync('dist')){
+ if(file.startsWith('lib-')&&!entries.includes(file))continue
  if(file==='server.mjs'||file==='index.html')continue
  fs.copyFileSync('dist/'+file,path.join(base,'public',file))
 }
