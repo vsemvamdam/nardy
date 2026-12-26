@@ -43,7 +43,7 @@ try{
   const stats=[...(await pc.getStats()).values()]
   const rx=k=>stats.find(r=>r.type==='inbound-rtp'&&r.kind===k)
   return rx('audio')?.totalAudioEnergy>0&&rx('video')?.framesDecoded>=6&&live('audio')?.currentTime>.3&&live('video')?.videoWidth
- },null,{timeout:65000,polling:300})
+ },null,{timeout:95000,polling:300})
  await p.waitForTimeout(4000)
  console.log('Connected',await p.evaluate(async()=>{
   const pc=window.links.find(pc=>pc.connectionState==='connected')
@@ -53,7 +53,11 @@ try{
   const rx=k=>stats.find(r=>r.type==='inbound-rtp'&&r.kind===k)
   return {local:typ(pair?.localCandidateId),remote:typ(pair?.remoteCandidateId),frames:rx('video')?.framesDecoded,audio:rx('audio')?.packetsReceived}
  }))
- await p.waitForTimeout(9000)
+ await p.waitForTimeout(14000)
+ await tap('[data-kind=video]')
+ await p.waitForSelector('[data-kind=video][aria-pressed=false]')
+ console.log('Camera stopped, audio remains enabled')
+ await p.waitForTimeout(12000)
 }catch(e){
  console.error('FAIL',step,e.name)
  console.log(await p.evaluate(()=>window.links?.map(pc=>[pc.connectionState,pc.iceGatheringState,pc.localDescription?.sdp.match(/typ (?:srflx|host|relay)/g)])).catch(()=>null))

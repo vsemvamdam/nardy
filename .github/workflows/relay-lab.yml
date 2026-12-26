@@ -1,18 +1,21 @@
-name: VSEM private coturn checks
+name: VSEM Apple Safari and hosted Linux
 on:
   push:
     branches: [qa/relay-102]
 permissions:
   contents: read
 jobs:
-  ice:
+  prepare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 2
+    outputs:
+      pair: ${{ steps.create.outputs.pair }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: npm ci && npm install --prefix .cache/ice --ignore-scripts node-turn@0.0.6
-      - run: npx playwright install chromium
-      - run: bash hosting/turn/verify.sh
+      - id: create
+        run: node tests/remote-prepare.mjs
+  test:
+    needs: prepare
+    uses: ./.github/workflows/pair.yml
+    secrets:
+      PAIR: ${{ needs.prepare.outputs.pair }}
