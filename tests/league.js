@@ -44,7 +44,7 @@ if(isMainThread){
  const tasks=[]
  for(let id of process.argv.slice(2).length?process.argv.slice(2):['chess','pool','nardy','checkers','poker','sea','durak','domino']){
   let m=await import('../src/games/'+id+'.js')
-  for(let v of Object.keys(m.variants))tasks.push([id,v])
+  for(let v of Object.keys(m.variants).filter(x=>!process.env.VARIANT||process.env.VARIANT===x))tasks.push([id,v])
  }
  async function worker(){
   while(tasks.length){

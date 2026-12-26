@@ -1,0 +1,2194 @@
+{
+  "seed": 371102,
+  "budgetMs": 1,
+  "elapsedMs": 3868,
+  "cells": 96,
+  "games": 192,
+  "mixedGames": 48,
+  "scriptedSeats": [
+    0,
+    1
+  ],
+  "stats": {
+    "moves": 25725,
+    "projections": 72553,
+    "replayChecks": 72553,
+    "hiddenChanges": 72553,
+    "restores": 2968,
+    "duplicateResultsBlocked": 240
+  },
+  "matrix": [
+    {
+      "id": "nardy",
+      "variant": "long",
+      "level": 1,
+      "first": {
+        "seed": 371104,
+        "moves": 299,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 371105,
+        "moves": 327,
+        "winner": 0
+      }
+    },
+    {
+      "id": "nardy",
+      "variant": "long",
+      "level": 2,
+      "first": {
+        "seed": 371106,
+        "moves": 312,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 371107,
+        "moves": 317,
+        "winner": 1
+      }
+    },
+    {
+      "id": "nardy",
+      "variant": "long",
+      "level": 3,
+      "first": {
+        "seed": 371108,
+        "moves": 324,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 371109,
+        "moves": 335,
+        "winner": 1
+      }
+    },
+    {
+      "id": "nardy",
+      "variant": "long",
+      "level": 4,
+      "first": {
+        "seed": 371110,
+        "moves": 297,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 371111,
+        "moves": 281,
+        "winner": 1
+      }
+    },
+    {
+      "id": "nardy",
+      "variant": "long",
+      "level": 5,
+      "first": {
+        "seed": 371112,
+        "moves": 315,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 371113,
+        "moves": 299,
+        "winner": 0
+      }
+    },
+    {
+      "id": "nardy",
+      "variant": "long",
+      "level": 6,
+      "first": {
+        "seed": 371114,
+        "moves": 289,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 371115,
+        "moves": 289,
+        "winner": 0
+      }
+    },
+    {
+      "id": "nardy",
+      "variant": "short",
+      "level": 1,
+      "first": {
+        "seed": 971122,
+        "moves": 159,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 971123,
+        "moves": 314,
+        "winner": 0
+      }
+    },
+    {
+      "id": "nardy",
+      "variant": "short",
+      "level": 2,
+      "first": {
+        "seed": 971124,
+        "moves": 117,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 971125,
+        "moves": 166,
+        "winner": 1
+      }
+    },
+    {
+      "id": "nardy",
+      "variant": "short",
+      "level": 3,
+      "first": {
+        "seed": 971126,
+        "moves": 155,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 971127,
+        "moves": 235,
+        "winner": 0
+      }
+    },
+    {
+      "id": "nardy",
+      "variant": "short",
+      "level": 4,
+      "first": {
+        "seed": 971128,
+        "moves": 149,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 971129,
+        "moves": 129,
+        "winner": 1
+      }
+    },
+    {
+      "id": "nardy",
+      "variant": "short",
+      "level": 5,
+      "first": {
+        "seed": 971130,
+        "moves": 125,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 971131,
+        "moves": 148,
+        "winner": 0
+      }
+    },
+    {
+      "id": "nardy",
+      "variant": "short",
+      "level": 6,
+      "first": {
+        "seed": 971132,
+        "moves": 164,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 971133,
+        "moves": 127,
+        "winner": 1
+      }
+    },
+    {
+      "id": "chess",
+      "variant": "classic",
+      "level": 1,
+      "first": {
+        "seed": 1571140,
+        "moves": 421,
+        "winner": -1
+      },
+      "rematch": {
+        "seed": 1571141,
+        "moves": 321,
+        "winner": -1
+      }
+    },
+    {
+      "id": "chess",
+      "variant": "classic",
+      "level": 2,
+      "first": {
+        "seed": 1571142,
+        "moves": 135,
+        "winner": -1
+      },
+      "rematch": {
+        "seed": 1571143,
+        "moves": 139,
+        "winner": -1
+      }
+    },
+    {
+      "id": "chess",
+      "variant": "classic",
+      "level": 3,
+      "first": {
+        "seed": 1571144,
+        "moves": 118,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 1571145,
+        "moves": 25,
+        "winner": 0
+      }
+    },
+    {
+      "id": "chess",
+      "variant": "classic",
+      "level": 4,
+      "first": {
+        "seed": 1571146,
+        "moves": 79,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 1571147,
+        "moves": 132,
+        "winner": -1
+      }
+    },
+    {
+      "id": "chess",
+      "variant": "classic",
+      "level": 5,
+      "first": {
+        "seed": 1571148,
+        "moves": 39,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 1571149,
+        "moves": 39,
+        "winner": 0
+      }
+    },
+    {
+      "id": "chess",
+      "variant": "classic",
+      "level": 6,
+      "first": {
+        "seed": 1571150,
+        "moves": 110,
+        "winner": -1
+      },
+      "rematch": {
+        "seed": 1571151,
+        "moves": 110,
+        "winner": -1
+      }
+    },
+    {
+      "id": "checkers",
+      "variant": "russian",
+      "level": 1,
+      "first": {
+        "seed": 2171158,
+        "moves": 46,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 2171159,
+        "moves": 60,
+        "winner": 1
+      }
+    },
+    {
+      "id": "checkers",
+      "variant": "russian",
+      "level": 2,
+      "first": {
+        "seed": 2171160,
+        "moves": 52,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 2171161,
+        "moves": 44,
+        "winner": 1
+      }
+    },
+    {
+      "id": "checkers",
+      "variant": "russian",
+      "level": 3,
+      "first": {
+        "seed": 2171162,
+        "moves": 50,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 2171163,
+        "moves": 37,
+        "winner": 0
+      }
+    },
+    {
+      "id": "checkers",
+      "variant": "russian",
+      "level": 4,
+      "first": {
+        "seed": 2171164,
+        "moves": 50,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 2171165,
+        "moves": 47,
+        "winner": 0
+      }
+    },
+    {
+      "id": "checkers",
+      "variant": "russian",
+      "level": 5,
+      "first": {
+        "seed": 2171166,
+        "moves": 72,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 2171167,
+        "moves": 55,
+        "winner": 0
+      }
+    },
+    {
+      "id": "checkers",
+      "variant": "russian",
+      "level": 6,
+      "first": {
+        "seed": 2171168,
+        "moves": 62,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 2171169,
+        "moves": 62,
+        "winner": 1
+      }
+    },
+    {
+      "id": "checkers",
+      "variant": "international",
+      "level": 1,
+      "first": {
+        "seed": 2771176,
+        "moves": 88,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 2771177,
+        "moves": 80,
+        "winner": 1
+      }
+    },
+    {
+      "id": "checkers",
+      "variant": "international",
+      "level": 2,
+      "first": {
+        "seed": 2771178,
+        "moves": 75,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 2771179,
+        "moves": 99,
+        "winner": 0
+      }
+    },
+    {
+      "id": "checkers",
+      "variant": "international",
+      "level": 3,
+      "first": {
+        "seed": 2771180,
+        "moves": 111,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 2771181,
+        "moves": 98,
+        "winner": 1
+      }
+    },
+    {
+      "id": "checkers",
+      "variant": "international",
+      "level": 4,
+      "first": {
+        "seed": 2771182,
+        "moves": 81,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 2771183,
+        "moves": 117,
+        "winner": 0
+      }
+    },
+    {
+      "id": "checkers",
+      "variant": "international",
+      "level": 5,
+      "first": {
+        "seed": 2771184,
+        "moves": 107,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 2771185,
+        "moves": 159,
+        "winner": -1
+      }
+    },
+    {
+      "id": "checkers",
+      "variant": "international",
+      "level": 6,
+      "first": {
+        "seed": 2771186,
+        "moves": 113,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 2771187,
+        "moves": 113,
+        "winner": 0
+      }
+    },
+    {
+      "id": "checkers",
+      "variant": "giveaway",
+      "level": 1,
+      "first": {
+        "seed": 3371194,
+        "moves": 48,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 3371195,
+        "moves": 40,
+        "winner": 0
+      }
+    },
+    {
+      "id": "checkers",
+      "variant": "giveaway",
+      "level": 2,
+      "first": {
+        "seed": 3371196,
+        "moves": 62,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 3371197,
+        "moves": 35,
+        "winner": 1
+      }
+    },
+    {
+      "id": "checkers",
+      "variant": "giveaway",
+      "level": 3,
+      "first": {
+        "seed": 3371198,
+        "moves": 59,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 3371199,
+        "moves": 46,
+        "winner": 0
+      }
+    },
+    {
+      "id": "checkers",
+      "variant": "giveaway",
+      "level": 4,
+      "first": {
+        "seed": 3371200,
+        "moves": 58,
+        "winner": -1
+      },
+      "rematch": {
+        "seed": 3371201,
+        "moves": 44,
+        "winner": 0
+      }
+    },
+    {
+      "id": "checkers",
+      "variant": "giveaway",
+      "level": 5,
+      "first": {
+        "seed": 3371202,
+        "moves": 44,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 3371203,
+        "moves": 47,
+        "winner": 1
+      }
+    },
+    {
+      "id": "checkers",
+      "variant": "giveaway",
+      "level": 6,
+      "first": {
+        "seed": 3371204,
+        "moves": 47,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 3371205,
+        "moves": 47,
+        "winner": 1
+      }
+    },
+    {
+      "id": "poker",
+      "variant": "holdem",
+      "level": 1,
+      "first": {
+        "seed": 3971212,
+        "moves": 1,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 3971213,
+        "moves": 1,
+        "winner": 1
+      }
+    },
+    {
+      "id": "poker",
+      "variant": "holdem",
+      "level": 2,
+      "first": {
+        "seed": 3971214,
+        "moves": 12,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 3971215,
+        "moves": 10,
+        "winner": 1
+      }
+    },
+    {
+      "id": "poker",
+      "variant": "holdem",
+      "level": 3,
+      "first": {
+        "seed": 3971216,
+        "moves": 3,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 3971217,
+        "moves": 3,
+        "winner": 1
+      }
+    },
+    {
+      "id": "poker",
+      "variant": "holdem",
+      "level": 4,
+      "first": {
+        "seed": 3971218,
+        "moves": 7,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 3971219,
+        "moves": 8,
+        "winner": 1
+      }
+    },
+    {
+      "id": "poker",
+      "variant": "holdem",
+      "level": 5,
+      "first": {
+        "seed": 3971220,
+        "moves": 11,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 3971221,
+        "moves": 5,
+        "winner": 0
+      }
+    },
+    {
+      "id": "poker",
+      "variant": "holdem",
+      "level": 6,
+      "first": {
+        "seed": 3971222,
+        "moves": 3,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 3971223,
+        "moves": 10,
+        "winner": 1
+      }
+    },
+    {
+      "id": "poker",
+      "variant": "omaha",
+      "level": 1,
+      "first": {
+        "seed": 4571230,
+        "moves": 7,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 4571231,
+        "moves": 5,
+        "winner": 0
+      }
+    },
+    {
+      "id": "poker",
+      "variant": "omaha",
+      "level": 2,
+      "first": {
+        "seed": 4571232,
+        "moves": 8,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 4571233,
+        "moves": 8,
+        "winner": 1
+      }
+    },
+    {
+      "id": "poker",
+      "variant": "omaha",
+      "level": 3,
+      "first": {
+        "seed": 4571234,
+        "moves": 10,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 4571235,
+        "moves": 10,
+        "winner": 1
+      }
+    },
+    {
+      "id": "poker",
+      "variant": "omaha",
+      "level": 4,
+      "first": {
+        "seed": 4571236,
+        "moves": 1,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 4571237,
+        "moves": 8,
+        "winner": 0
+      }
+    },
+    {
+      "id": "poker",
+      "variant": "omaha",
+      "level": 5,
+      "first": {
+        "seed": 4571238,
+        "moves": 11,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 4571239,
+        "moves": 8,
+        "winner": 0
+      }
+    },
+    {
+      "id": "poker",
+      "variant": "omaha",
+      "level": 6,
+      "first": {
+        "seed": 4571240,
+        "moves": 6,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 4571241,
+        "moves": 12,
+        "winner": 0
+      }
+    },
+    {
+      "id": "durak",
+      "variant": "throw",
+      "level": 1,
+      "first": {
+        "seed": 5171248,
+        "moves": 107,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 5171249,
+        "moves": 95,
+        "winner": 1
+      }
+    },
+    {
+      "id": "durak",
+      "variant": "throw",
+      "level": 2,
+      "first": {
+        "seed": 5171250,
+        "moves": 115,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 5171251,
+        "moves": 57,
+        "winner": 0
+      }
+    },
+    {
+      "id": "durak",
+      "variant": "throw",
+      "level": 3,
+      "first": {
+        "seed": 5171252,
+        "moves": 79,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 5171253,
+        "moves": 58,
+        "winner": 1
+      }
+    },
+    {
+      "id": "durak",
+      "variant": "throw",
+      "level": 4,
+      "first": {
+        "seed": 5171254,
+        "moves": 70,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 5171255,
+        "moves": 71,
+        "winner": 1
+      }
+    },
+    {
+      "id": "durak",
+      "variant": "throw",
+      "level": 5,
+      "first": {
+        "seed": 5171256,
+        "moves": 102,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 5171257,
+        "moves": 87,
+        "winner": 0
+      }
+    },
+    {
+      "id": "durak",
+      "variant": "throw",
+      "level": 6,
+      "first": {
+        "seed": 5171258,
+        "moves": 77,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 5171259,
+        "moves": 86,
+        "winner": 0
+      }
+    },
+    {
+      "id": "durak",
+      "variant": "transfer",
+      "level": 1,
+      "first": {
+        "seed": 5771266,
+        "moves": 141,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 5771267,
+        "moves": 124,
+        "winner": 1
+      }
+    },
+    {
+      "id": "durak",
+      "variant": "transfer",
+      "level": 2,
+      "first": {
+        "seed": 5771268,
+        "moves": 57,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 5771269,
+        "moves": 52,
+        "winner": 0
+      }
+    },
+    {
+      "id": "durak",
+      "variant": "transfer",
+      "level": 3,
+      "first": {
+        "seed": 5771270,
+        "moves": 63,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 5771271,
+        "moves": 84,
+        "winner": 1
+      }
+    },
+    {
+      "id": "durak",
+      "variant": "transfer",
+      "level": 4,
+      "first": {
+        "seed": 5771272,
+        "moves": 61,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 5771273,
+        "moves": 82,
+        "winner": 0
+      }
+    },
+    {
+      "id": "durak",
+      "variant": "transfer",
+      "level": 5,
+      "first": {
+        "seed": 5771274,
+        "moves": 117,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 5771275,
+        "moves": 86,
+        "winner": 0
+      }
+    },
+    {
+      "id": "durak",
+      "variant": "transfer",
+      "level": 6,
+      "first": {
+        "seed": 5771276,
+        "moves": 110,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 5771277,
+        "moves": 125,
+        "winner": 1
+      }
+    },
+    {
+      "id": "domino",
+      "variant": "classic",
+      "level": 1,
+      "first": {
+        "seed": 6371284,
+        "moves": 15,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 6371285,
+        "moves": 42,
+        "winner": 1
+      }
+    },
+    {
+      "id": "domino",
+      "variant": "classic",
+      "level": 2,
+      "first": {
+        "seed": 6371286,
+        "moves": 38,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 6371287,
+        "moves": 41,
+        "winner": 1
+      }
+    },
+    {
+      "id": "domino",
+      "variant": "classic",
+      "level": 3,
+      "first": {
+        "seed": 6371288,
+        "moves": 30,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 6371289,
+        "moves": 33,
+        "winner": 0
+      }
+    },
+    {
+      "id": "domino",
+      "variant": "classic",
+      "level": 4,
+      "first": {
+        "seed": 6371290,
+        "moves": 46,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 6371291,
+        "moves": 13,
+        "winner": 0
+      }
+    },
+    {
+      "id": "domino",
+      "variant": "classic",
+      "level": 5,
+      "first": {
+        "seed": 6371292,
+        "moves": 16,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 6371293,
+        "moves": 40,
+        "winner": 1
+      }
+    },
+    {
+      "id": "domino",
+      "variant": "classic",
+      "level": 6,
+      "first": {
+        "seed": 6371294,
+        "moves": 15,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 6371295,
+        "moves": 27,
+        "winner": 1
+      }
+    },
+    {
+      "id": "domino",
+      "variant": "goat",
+      "level": 1,
+      "first": {
+        "seed": 6971302,
+        "moves": 267,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 6971303,
+        "moves": 190,
+        "winner": 1
+      }
+    },
+    {
+      "id": "domino",
+      "variant": "goat",
+      "level": 2,
+      "first": {
+        "seed": 6971304,
+        "moves": 404,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 6971305,
+        "moves": 95,
+        "winner": 0
+      }
+    },
+    {
+      "id": "domino",
+      "variant": "goat",
+      "level": 3,
+      "first": {
+        "seed": 6971306,
+        "moves": 281,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 6971307,
+        "moves": 278,
+        "winner": 0
+      }
+    },
+    {
+      "id": "domino",
+      "variant": "goat",
+      "level": 4,
+      "first": {
+        "seed": 6971308,
+        "moves": 119,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 6971309,
+        "moves": 182,
+        "winner": 0
+      }
+    },
+    {
+      "id": "domino",
+      "variant": "goat",
+      "level": 5,
+      "first": {
+        "seed": 6971310,
+        "moves": 254,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 6971311,
+        "moves": 179,
+        "winner": 0
+      }
+    },
+    {
+      "id": "domino",
+      "variant": "goat",
+      "level": 6,
+      "first": {
+        "seed": 6971312,
+        "moves": 131,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 6971313,
+        "moves": 241,
+        "winner": 0
+      }
+    },
+    {
+      "id": "sea",
+      "variant": "classic",
+      "level": 1,
+      "first": {
+        "seed": 7571320,
+        "moves": 168,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 7571321,
+        "moves": 128,
+        "winner": 0
+      }
+    },
+    {
+      "id": "sea",
+      "variant": "classic",
+      "level": 2,
+      "first": {
+        "seed": 7571322,
+        "moves": 144,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 7571323,
+        "moves": 115,
+        "winner": 0
+      }
+    },
+    {
+      "id": "sea",
+      "variant": "classic",
+      "level": 3,
+      "first": {
+        "seed": 7571324,
+        "moves": 99,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 7571325,
+        "moves": 104,
+        "winner": 1
+      }
+    },
+    {
+      "id": "sea",
+      "variant": "classic",
+      "level": 4,
+      "first": {
+        "seed": 7571326,
+        "moves": 136,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 7571327,
+        "moves": 112,
+        "winner": 0
+      }
+    },
+    {
+      "id": "sea",
+      "variant": "classic",
+      "level": 5,
+      "first": {
+        "seed": 7571328,
+        "moves": 131,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 7571329,
+        "moves": 114,
+        "winner": 0
+      }
+    },
+    {
+      "id": "sea",
+      "variant": "classic",
+      "level": 6,
+      "first": {
+        "seed": 7571330,
+        "moves": 127,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 7571331,
+        "moves": 95,
+        "winner": 1
+      }
+    },
+    {
+      "id": "sea",
+      "variant": "expanded",
+      "level": 1,
+      "first": {
+        "seed": 8171338,
+        "moves": 209,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 8171339,
+        "moves": 238,
+        "winner": 1
+      }
+    },
+    {
+      "id": "sea",
+      "variant": "expanded",
+      "level": 2,
+      "first": {
+        "seed": 8171340,
+        "moves": 167,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 8171341,
+        "moves": 214,
+        "winner": 0
+      }
+    },
+    {
+      "id": "sea",
+      "variant": "expanded",
+      "level": 3,
+      "first": {
+        "seed": 8171342,
+        "moves": 129,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 8171343,
+        "moves": 139,
+        "winner": 1
+      }
+    },
+    {
+      "id": "sea",
+      "variant": "expanded",
+      "level": 4,
+      "first": {
+        "seed": 8171344,
+        "moves": 153,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 8171345,
+        "moves": 135,
+        "winner": 1
+      }
+    },
+    {
+      "id": "sea",
+      "variant": "expanded",
+      "level": 5,
+      "first": {
+        "seed": 8171346,
+        "moves": 174,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 8171347,
+        "moves": 168,
+        "winner": 1
+      }
+    },
+    {
+      "id": "sea",
+      "variant": "expanded",
+      "level": 6,
+      "first": {
+        "seed": 8171348,
+        "moves": 157,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 8171349,
+        "moves": 147,
+        "winner": 1
+      }
+    },
+    {
+      "id": "pool",
+      "variant": "eight",
+      "level": 1,
+      "first": {
+        "seed": 8771356,
+        "moves": 23,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 8771357,
+        "moves": 94,
+        "winner": 0
+      }
+    },
+    {
+      "id": "pool",
+      "variant": "eight",
+      "level": 2,
+      "first": {
+        "seed": 8771358,
+        "moves": 59,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 8771359,
+        "moves": 37,
+        "winner": 1
+      }
+    },
+    {
+      "id": "pool",
+      "variant": "eight",
+      "level": 3,
+      "first": {
+        "seed": 8771360,
+        "moves": 47,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 8771361,
+        "moves": 44,
+        "winner": 0
+      }
+    },
+    {
+      "id": "pool",
+      "variant": "eight",
+      "level": 4,
+      "first": {
+        "seed": 8771362,
+        "moves": 12,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 8771363,
+        "moves": 24,
+        "winner": 0
+      }
+    },
+    {
+      "id": "pool",
+      "variant": "eight",
+      "level": 5,
+      "first": {
+        "seed": 8771364,
+        "moves": 19,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 8771365,
+        "moves": 21,
+        "winner": 0
+      }
+    },
+    {
+      "id": "pool",
+      "variant": "eight",
+      "level": 6,
+      "first": {
+        "seed": 8771366,
+        "moves": 17,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 8771367,
+        "moves": 23,
+        "winner": 0
+      }
+    },
+    {
+      "id": "pool",
+      "variant": "pyramid",
+      "level": 1,
+      "first": {
+        "seed": 9371374,
+        "moves": 34,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 9371375,
+        "moves": 45,
+        "winner": 1
+      }
+    },
+    {
+      "id": "pool",
+      "variant": "pyramid",
+      "level": 2,
+      "first": {
+        "seed": 9371376,
+        "moves": 21,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 9371377,
+        "moves": 22,
+        "winner": 0
+      }
+    },
+    {
+      "id": "pool",
+      "variant": "pyramid",
+      "level": 3,
+      "first": {
+        "seed": 9371378,
+        "moves": 37,
+        "winner": 1
+      },
+      "rematch": {
+        "seed": 9371379,
+        "moves": 26,
+        "winner": 0
+      }
+    },
+    {
+      "id": "pool",
+      "variant": "pyramid",
+      "level": 4,
+      "first": {
+        "seed": 9371380,
+        "moves": 8,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 9371381,
+        "moves": 20,
+        "winner": 1
+      }
+    },
+    {
+      "id": "pool",
+      "variant": "pyramid",
+      "level": 5,
+      "first": {
+        "seed": 9371382,
+        "moves": 13,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 9371383,
+        "moves": 11,
+        "winner": 0
+      }
+    },
+    {
+      "id": "pool",
+      "variant": "pyramid",
+      "level": 6,
+      "first": {
+        "seed": 9371384,
+        "moves": 10,
+        "winner": 0
+      },
+      "rematch": {
+        "seed": 9371385,
+        "moves": 10,
+        "winner": 0
+      }
+    }
+  ],
+  "mixed": [
+    {
+      "id": "poker",
+      "variant": "holdem",
+      "n": 9,
+      "series": [
+        {
+          "bots": [
+            0,
+            0,
+            3,
+            4,
+            5,
+            6,
+            1,
+            2,
+            3
+          ],
+          "seed": 3975210,
+          "moves": 108,
+          "winner": 2,
+          "scripted": 10
+        },
+        {
+          "bots": [
+            0,
+            0,
+            4,
+            5,
+            6,
+            1,
+            2,
+            3,
+            4
+          ],
+          "seed": 3975211,
+          "moves": 66,
+          "winner": 4,
+          "scripted": 19
+        },
+        {
+          "bots": [
+            0,
+            0,
+            5,
+            6,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "seed": 3975212,
+          "moves": 121,
+          "winner": 3,
+          "scripted": 32
+        },
+        {
+          "bots": [
+            0,
+            0,
+            6,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "seed": 3975213,
+          "moves": 85,
+          "winner": 0,
+          "scripted": 27
+        },
+        {
+          "bots": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            1
+          ],
+          "seed": 3975214,
+          "moves": 168,
+          "winner": 7,
+          "scripted": 24
+        },
+        {
+          "bots": [
+            0,
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            1,
+            2
+          ],
+          "seed": 3975215,
+          "moves": 86,
+          "winner": 7,
+          "scripted": 19
+        },
+        {
+          "bots": [
+            0,
+            0,
+            3,
+            4,
+            5,
+            6,
+            1,
+            2,
+            3
+          ],
+          "seed": 3975216,
+          "moves": 105,
+          "winner": 1,
+          "scripted": 30
+        },
+        {
+          "bots": [
+            0,
+            0,
+            4,
+            5,
+            6,
+            1,
+            2,
+            3,
+            4
+          ],
+          "seed": 3975217,
+          "moves": 95,
+          "winner": 1,
+          "scripted": 29
+        }
+      ]
+    },
+    {
+      "id": "poker",
+      "variant": "omaha",
+      "n": 9,
+      "series": [
+        {
+          "bots": [
+            0,
+            0,
+            3,
+            4,
+            5,
+            6,
+            1,
+            2,
+            3
+          ],
+          "seed": 4575228,
+          "moves": 184,
+          "winner": 8,
+          "scripted": 50
+        },
+        {
+          "bots": [
+            0,
+            0,
+            4,
+            5,
+            6,
+            1,
+            2,
+            3,
+            4
+          ],
+          "seed": 4575229,
+          "moves": 88,
+          "winner": 2,
+          "scripted": 22
+        },
+        {
+          "bots": [
+            0,
+            0,
+            5,
+            6,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "seed": 4575230,
+          "moves": 122,
+          "winner": 5,
+          "scripted": 13
+        },
+        {
+          "bots": [
+            0,
+            0,
+            6,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "seed": 4575231,
+          "moves": 72,
+          "winner": 0,
+          "scripted": 16
+        },
+        {
+          "bots": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            1
+          ],
+          "seed": 4575232,
+          "moves": 133,
+          "winner": 3,
+          "scripted": 45
+        },
+        {
+          "bots": [
+            0,
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            1,
+            2
+          ],
+          "seed": 4575233,
+          "moves": 126,
+          "winner": 8,
+          "scripted": 30
+        },
+        {
+          "bots": [
+            0,
+            0,
+            3,
+            4,
+            5,
+            6,
+            1,
+            2,
+            3
+          ],
+          "seed": 4575234,
+          "moves": 129,
+          "winner": 4,
+          "scripted": 10
+        },
+        {
+          "bots": [
+            0,
+            0,
+            4,
+            5,
+            6,
+            1,
+            2,
+            3,
+            4
+          ],
+          "seed": 4575235,
+          "moves": 96,
+          "winner": 6,
+          "scripted": 26
+        }
+      ]
+    },
+    {
+      "id": "durak",
+      "variant": "throw",
+      "n": 6,
+      "series": [
+        {
+          "bots": [
+            0,
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "seed": 5175246,
+          "moves": 121,
+          "winner": 5,
+          "scripted": 38
+        },
+        {
+          "bots": [
+            0,
+            0,
+            4,
+            5,
+            6,
+            1
+          ],
+          "seed": 5175247,
+          "moves": 89,
+          "winner": 3,
+          "scripted": 28
+        },
+        {
+          "bots": [
+            0,
+            0,
+            5,
+            6,
+            1,
+            2
+          ],
+          "seed": 5175248,
+          "moves": 189,
+          "winner": 2,
+          "scripted": 59
+        },
+        {
+          "bots": [
+            0,
+            0,
+            6,
+            1,
+            2,
+            3
+          ],
+          "seed": 5175249,
+          "moves": 139,
+          "winner": 5,
+          "scripted": 55
+        },
+        {
+          "bots": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "seed": 5175250,
+          "moves": 168,
+          "winner": 1,
+          "scripted": 47
+        },
+        {
+          "bots": [
+            0,
+            0,
+            2,
+            3,
+            4,
+            5
+          ],
+          "seed": 5175251,
+          "moves": 103,
+          "winner": 4,
+          "scripted": 35
+        },
+        {
+          "bots": [
+            0,
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "seed": 5175252,
+          "moves": 122,
+          "winner": 1,
+          "scripted": 39
+        },
+        {
+          "bots": [
+            0,
+            0,
+            4,
+            5,
+            6,
+            1
+          ],
+          "seed": 5175253,
+          "moves": 115,
+          "winner": 1,
+          "scripted": 43
+        }
+      ]
+    },
+    {
+      "id": "durak",
+      "variant": "transfer",
+      "n": 6,
+      "series": [
+        {
+          "bots": [
+            0,
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "seed": 5775264,
+          "moves": 96,
+          "winner": 4,
+          "scripted": 34
+        },
+        {
+          "bots": [
+            0,
+            0,
+            4,
+            5,
+            6,
+            1
+          ],
+          "seed": 5775265,
+          "moves": 128,
+          "winner": 1,
+          "scripted": 32
+        },
+        {
+          "bots": [
+            0,
+            0,
+            5,
+            6,
+            1,
+            2
+          ],
+          "seed": 5775266,
+          "moves": 137,
+          "winner": 1,
+          "scripted": 43
+        },
+        {
+          "bots": [
+            0,
+            0,
+            6,
+            1,
+            2,
+            3
+          ],
+          "seed": 5775267,
+          "moves": 154,
+          "winner": 2,
+          "scripted": 49
+        },
+        {
+          "bots": [
+            0,
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "seed": 5775268,
+          "moves": 159,
+          "winner": 5,
+          "scripted": 26
+        },
+        {
+          "bots": [
+            0,
+            0,
+            2,
+            3,
+            4,
+            5
+          ],
+          "seed": 5775269,
+          "moves": 109,
+          "winner": 3,
+          "scripted": 40
+        },
+        {
+          "bots": [
+            0,
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "seed": 5775270,
+          "moves": 129,
+          "winner": 3,
+          "scripted": 49
+        },
+        {
+          "bots": [
+            0,
+            0,
+            4,
+            5,
+            6,
+            1
+          ],
+          "seed": 5775271,
+          "moves": 160,
+          "winner": 3,
+          "scripted": 67
+        }
+      ]
+    },
+    {
+      "id": "domino",
+      "variant": "classic",
+      "n": 4,
+      "series": [
+        {
+          "bots": [
+            0,
+            0,
+            3,
+            4
+          ],
+          "seed": 6375282,
+          "moves": 26,
+          "winner": 1,
+          "scripted": 15
+        },
+        {
+          "bots": [
+            0,
+            0,
+            4,
+            5
+          ],
+          "seed": 6375283,
+          "moves": 35,
+          "winner": 0,
+          "scripted": 22
+        },
+        {
+          "bots": [
+            0,
+            0,
+            5,
+            6
+          ],
+          "seed": 6375284,
+          "moves": 25,
+          "winner": 0,
+          "scripted": 10
+        },
+        {
+          "bots": [
+            0,
+            0,
+            6,
+            1
+          ],
+          "seed": 6375285,
+          "moves": 31,
+          "winner": 1,
+          "scripted": 19
+        },
+        {
+          "bots": [
+            0,
+            0,
+            1,
+            2
+          ],
+          "seed": 6375286,
+          "moves": 24,
+          "winner": 1,
+          "scripted": 15
+        },
+        {
+          "bots": [
+            0,
+            0,
+            2,
+            3
+          ],
+          "seed": 6375287,
+          "moves": 24,
+          "winner": 0,
+          "scripted": 13
+        },
+        {
+          "bots": [
+            0,
+            0,
+            3,
+            4
+          ],
+          "seed": 6375288,
+          "moves": 25,
+          "winner": 0,
+          "scripted": 9
+        },
+        {
+          "bots": [
+            0,
+            0,
+            4,
+            5
+          ],
+          "seed": 6375289,
+          "moves": 21,
+          "winner": 0,
+          "scripted": 9
+        }
+      ]
+    },
+    {
+      "id": "domino",
+      "variant": "goat",
+      "n": 4,
+      "series": [
+        {
+          "bots": [
+            0,
+            0,
+            3,
+            4
+          ],
+          "seed": 6975300,
+          "moves": 301,
+          "winner": 2,
+          "scripted": 144
+        },
+        {
+          "bots": [
+            0,
+            0,
+            4,
+            5
+          ],
+          "seed": 6975301,
+          "moves": 282,
+          "winner": 1,
+          "scripted": 144
+        },
+        {
+          "bots": [
+            0,
+            0,
+            5,
+            6
+          ],
+          "seed": 6975302,
+          "moves": 212,
+          "winner": 1,
+          "scripted": 105
+        },
+        {
+          "bots": [
+            0,
+            0,
+            6,
+            1
+          ],
+          "seed": 6975303,
+          "moves": 270,
+          "winner": 0,
+          "scripted": 134
+        },
+        {
+          "bots": [
+            0,
+            0,
+            1,
+            2
+          ],
+          "seed": 6975304,
+          "moves": 455,
+          "winner": 1,
+          "scripted": 226
+        },
+        {
+          "bots": [
+            0,
+            0,
+            2,
+            3
+          ],
+          "seed": 6975305,
+          "moves": 307,
+          "winner": 1,
+          "scripted": 150
+        },
+        {
+          "bots": [
+            0,
+            0,
+            3,
+            4
+          ],
+          "seed": 6975306,
+          "moves": 379,
+          "winner": 1,
+          "scripted": 189
+        },
+        {
+          "bots": [
+            0,
+            0,
+            4,
+            5
+          ],
+          "seed": 6975307,
+          "moves": 180,
+          "winner": 0,
+          "scripted": 86
+        }
+      ]
+    }
+  ]
+}
