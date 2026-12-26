@@ -1,3 +1,4 @@
+import {waitMedia} from './wait-media.js'
 // Two independent, temporary guests. No addresses, tokens, SDP or captured media in logs.
 import {chromium} from 'playwright'
 import {createHmac} from 'node:crypto'
@@ -34,7 +35,7 @@ try{
  await p.waitForSelector('[data-square=e5].occupied')
  console.log('Moves confirmed on independent machine')
  step='incoming'
- await p.waitForFunction(async()=>{
+ await waitMedia(p,async()=>{
   const pc=window.links.find(pc=>pc.connectionState==='connected')
   if(!pc)return false
   const live=kind=>document.querySelector('.vc-peer:not(.me) '+kind)
