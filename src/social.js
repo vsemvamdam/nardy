@@ -74,16 +74,20 @@ export async function social(tx,p,d,now){
   const other=await tx.get('p/'+d.target);check(other,'missing')
   if(op==='report'){tx.put('report/'+uid(),{from:p.id,to:other.id,when:now,reason:clean(d.reason,300)});return true}
   if(op==='block'){
+   p.privacy=(p.privacy||0)+1
    if(!p.blocked.includes(other.id))p.blocked.push(other.id)
    else p.blocked=p.blocked.filter(x=>x!==other.id)
-   for(let [a,b] of [[p,other],[other,p]])for(const k of ['friends','requests'])a[k]=a[k].filter(x=>x!==b.id)
+   for(let [a,b] of [[p,other],[other,p]]){
+    for(const k of ['friends','requests'])a[k]=a[k].filter(x=>x!==b.id)
+    a.inbox=a.inbox.filter(x=>x.sender!==b.id)
+   }
   }else{
    check(!p.blocked.includes(other.id)&&!other.blocked.includes(p.id))
    if(op==='invite'){
     check(typeof d.code==='string'&&/^[A-F0-9]{10}$/.test(d.code))
     const r=await tx.get('r/'+d.code)
     check(r?.members[p.id]&&p.friends.includes(other.id))
-    other.inbox=[{code:r.code,from:p.name},...other.inbox].slice(0,12)
+    other.inbox=[{code:r.code,from:p.name,sender:p.id},...other.inbox].slice(0,12)
    }else if(p.requests.includes(other.id)){
     p.requests=p.requests.filter(x=>x!==other.id)
     p.friends.push(other.id);other.friends.push(p.id)

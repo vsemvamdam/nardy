@@ -1,7 +1,7 @@
 import {activeCall,updateCall,receiveSignal,inbox,iceServers} from './call.js'
 import {atomic} from './store.js'
 import {config,uid} from './games.js'
-import {begin,visible,check,move,snapshot,frame,expired} from './table.js'
+import {begin,visible,check,move,snapshot,frame,expired,timeLeft} from './table.js'
 import {profile,social,clean,award,scoreKey} from './social.js'
 import {WEEK,newCup,advance,cupStart,register} from './cup.js'
 
@@ -10,6 +10,11 @@ async function hash(text){return Array.from(new Uint8Array(await crypto.subtle.d
 async function pwd(text,salt){
  const k=await crypto.subtle.importKey('raw',enc.encode(text),'PBKDF2',false,['deriveBits'])
  return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:100000,hash:'SHA-256'},k,256)).join('.')
+}
+function callSeats(r){
+ // Only current players and players who voted to move to a smaller table.
+ const seated=r.seats.filter(Boolean)
+ return [...new Set([...seated,...(r.callSeats||[]).filter(x=>x&&r.members[x])])].slice(0,9)
 }
 function setup(r,c,players){
  r.config=c
@@ -165,7 +170,7 @@ async function dispatch(tx,id,guest,account,d,now,env){
    check(!host.blocked.includes(id)&&!p.blocked.includes(r.host))
    r.members[id]={name:p.name}
    const spot=r.seats.findIndex((a,i)=>!a&&!r.config.bots[i])
-   if(spot>=0&&!d.watch&&!r.state){r.seats[spot]=id;r.names[spot]=p.name}
+   if(spot>=0&&!d.watch&&!r.state){r.proposal=null;r.seats[spot]=id;r.names[spot]=p.name}
    dirty=true
   }
  }
@@ -185,8 +190,9 @@ async function dispatch(tx,id,guest,account,d,now,env){
   r.cancelled=true;await dequeue(tx,r);dirty=true
  }
  if(r.cancelled)check(['cancel','stand','poll','join'].includes(op),'late')
+ if(r.callSeats)r.callSeats=callSeats(r)
  if(op==='ice'){
-  check(seat>=0)
+  check(seat>=0||r.callSeats?.includes(id))
   return iceServers(env,id,now)
  }
  if(op==='chat'){
@@ -196,7 +202,9 @@ async function dispatch(tx,id,guest,account,d,now,env){
   me.sent=now;r.chat=[...r.chat,{id,name:me.name,msg,image,at:now}].slice(-20);dirty=true
  }
  if(op==='signal'){
-  check(!p.blocked.includes(d.to))
+  check(typeof d.to==='string'&&Object.hasOwn(r.members,d.to)&&!p.blocked.includes(d.to))
+  const target=await tx.get('p/'+d.to)
+  check(target&&!target.blocked.includes(id))
   receiveSignal(r,id,d,now);dirty=true
  }
  if(op==='call'){
@@ -205,6 +213,7 @@ async function dispatch(tx,id,guest,account,d,now,env){
  if(op==='lock'){check(owner&&!r.rated);r.locked=!r.locked;dirty=true}
  if(op==='kick'){
   check(owner&&!r.rated&&typeof d.target==='string'&&d.target!==id&&Object.hasOwn(r.members,d.target)&&(!playing||!r.seats.includes(d.target)))
+  r.signals=r.signals.filter(x=>x.to!==d.target&&x.from!==d.target)
   r.banned.push(d.target);delete r.members[d.target]
   setupUnlessInGame(r,d.target);dirty=true
  }
@@ -212,15 +221,25 @@ async function dispatch(tx,id,guest,account,d,now,env){
   check(!r.rated&&!playing&&(op==='sit'?seat<0:seat>=0))
   let players=r.seats.filter(x=>x&&x!==id)
   if(op==='sit')players.push(id)
+  else{
+   // A seat change must not silently restart capture on a returning device.
+   delete me.call;me.video=false;me.audio=false
+   if(r.callSeats)r.callSeats=r.callSeats.filter(x=>x!==id)
+   r.signals=r.signals.filter(x=>x.to!==id&&x.from!==id)
+  }
   check(players.length<=r.config.bots.filter(x=>!x).length,'full')
   setup(r,r.config,players);dirty=true
  }
  if(op==='change'){
   check(d.match===undefined||d.match===r.match,'stale')
   check(seat>=0&&!r.rated)
+  check(!r.proposal||r.proposal.votes[0]===id,'stale')
   const c=validConfig(d);c.bots[0]=0
-  check(c.bots.filter(x=>!x).length>=r.seats.filter(Boolean).length,'full')
-  r.proposal={config:c,votes:[id],token:uid()}
+  const places=c.bots.filter(x=>!x).length
+  check(places>=Math.min(c.opts.n,r.seats.filter(Boolean).length),'full')
+  const watching=r.seats.filter(Boolean).slice(places)
+  check(!watching.length||d.allowWatching===true,'full')
+  r.proposal={config:c,votes:[id],watching,token:uid()}
   dirty=true
  }
  if(op==='vote'){
@@ -231,6 +250,7 @@ async function dispatch(tx,id,guest,account,d,now,env){
   dirty=true
  }
  if(r.proposal&&r.seats.every(x=>!x||r.proposal.votes.includes(x))){
+  if(r.proposal.watching?.length)r.callSeats=callSeats(r)
   setup(r,r.proposal.config,r.seats.filter(Boolean));dirty=true
  }
  if(op==='ready'){
@@ -253,9 +273,20 @@ async function dispatch(tx,id,guest,account,d,now,env){
  }else if(op==='play'||op==='resign')throw Error('finished')
  if(played)tx.put('f/'+r.match+'/'+r.seq,snapshot(r))
  if(dirty){r.seen=now;r.revision++;tx.put('r/'+r.code,r)}
+ if(r.callSeats)r.callSeats=callSeats(r)
  const signals=inbox(r,id,d.cursor||0,p.blocked,now)
+ const members=Object.entries(r.members).map(([peer,m])=>{
+  const call=p.blocked.includes(peer)?null:activeCall(r,peer,now)
+  return {id:peer,name:m.name,call,video:!!call&&!!m.video,audio:!!call&&!!m.audio}
+ })
+ // Old clients still get complete responses. An unchanged heartbeat never resends
+ // an entire game log and up to twenty photos on a mobile connection.
+ if(op==='poll'&&d.knownRevision===r.revision&&d.viewer===id&&d.match===r.match&&d.seq===r.seq&&d.privacy===(p.privacy||0)){
+  return {unchanged:true,code:r.code,me:id,revision:r.revision,members,seats:r.seats,signals,
+   clocks:r.state?timeLeft(r,now):null,remaining:r.limit?Math.max(0,r.limit-Math.max(0,now-r.last)):null}
+ }
  return {...visible(r,r.seats.indexOf(id),now),code:r.code,host:r.host,me:id,rated:!!r.rated,cup:!!r.cup,cancelled:!!r.cancelled,waitingUntil:r.waitingUntil,locked:r.locked,permanent:r.permanent,
-  members:Object.entries(r.members).map(([id,m])=>({id,name:m.name,call:p.blocked.includes(id)?null:activeCall(r,id,now),video:m.video,audio:m.audio})),seats:r.seats,ready:r.ready,proposal:r.proposal,
+  privacy:p.privacy||0,members,seats:r.seats,callSeats:r.callSeats,ready:r.ready,proposal:r.proposal,
   chat:r.chat.filter(x=>!p.blocked.includes(x.id)),signals,revision:r.revision}
 }
 function setupUnlessInGame(r,id){
@@ -263,7 +294,7 @@ function setupUnlessInGame(r,id){
 }
 export async function handle(request,db,accountId=null,env={},now=Date.now()){
  const reply=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff'}})
- if(request.method==='GET')return reply({app:'VSEM Games',version:'1.0.0'})
+ if(request.method==='GET')return reply({app:'VSEM Games',version:'1.0.1'})
  const origin=request.headers.get('origin')
  if(request.method!=='POST'||origin&&origin!==new URL(request.url).origin||!request.headers.get('content-type')?.startsWith('application/json'))return reply({error:'denied'},403)
  try{
