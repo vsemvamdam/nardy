@@ -1,7 +1,17 @@
-Working directory work/nardy. ESM (root package type module, dev/ CommonJS), esbuild bundles for browser + Worker, Node 24. One src/games/<id>.js per game, named exports:
-- create(opts, rng=Math.random) returns JSON-serializable state s. opts={variant:string,n:number, ...other opts defined by you} n seats, 0-based. Standard s.turn:int, s.variant, s.n, s.winner:null during play or -1 draw or seat >=0. Server wraps all clocks. End a whole match or tournament via winner. Optional s.places (seat IDs best first), s.summary (short string), export timeout(s,rng) returns NEW state, default forfeit handled by platform. export leave(s,seat,rng) for multiplayer. No history storage needed except engine necessities. 
-- legal(view) -> array of JSON action objects for player on turn, may be samples for continuous actions. apply(s, action, rng=Math.random) -> new state (can mutate input, return state), must reject invalid (throw), no trust, no external randomness except rng. view(s,seat) -> plain public + own state only (spectator seat=-1), keeping common fields. Important no references to secret data. 
-- bot(view, level, rng=Math.random, budgetMs=100) -> action, sync, 1..6. Must finish in budget as possible. For smoke tournaments budgetMs=1 use accelerated path. 
-- title=[ru,en], variants={id:[ru,en],...}, seats=[min,max], rules(variant,lang) -> string ('ru' or 'en'), optional options(variant,lang) -> [{key,label,values:[[value,localizedLabel],...]}] (default first)
-- render(root,view,ctx) DOM on element; ctx={seat,active:boolean,lang:'ru'|'en',send:action=>void, ui:{} persistent per table selection state,theme:{board,pieces,dice,cards,avatar,frame},angle:0..30,redraw:()=>void}. Use textContent or escape untrusted data. Do not render shared toolbar (home, rules, log, undo-free replay, settings, resign, hint, chat, participant names, turn, result, clocks, rematch provided in shell). Board + in-game controls ONLY. Local humans share screen with handoff overlay for secrets. Use scoped CSS via imported JS string or style tag inside render, NO CSS imports. Available root height flexible, aim max 70dvh portrait, 76dvh desktop; width 100%, max 960px. Buttons styled by default dark green wood, .primary gold; use var(--gold,#e3be75), var(--text,#fff5dc) etc. No external resources unless package agreed. 
-- label(action,lang) -> human-readable notation. Optional extra exports agreed via messages. All code incl documentation Russian UI defaults, full English switch. Tests tests/<id>.test.js using node:test. No git operations by agents. No publishing by agents. No legacy files changed. No alterations outside work/nardy unless agreed. 
+# Игровые модули
+
+У каждого раздела есть модуль ES в src/games. Имена методов одинаковы на сервере и в браузере.
+
+| Интерфейс | Назначение |
+|---|---|
+| create(opts, rng) | Начальная позиция. В настройках передаются вариант, число мест n и параметры игры. |
+| view(state, seat) | Проекция для игрока с номером от 0, для зрителя используется −1. Убирает недоступные игроку данные. |
+| legal(view) | Доступные действия. Для непрерывных параметров удара и повышения в покере возвращаются примеры. |
+| apply(state, action, rng) | Проверяет действие и возвращает позицию. Некоторые модули изменяют переданный объект. |
+| bot(view, level, rng, budgetMs) | Вычисляет решение для уровня от 1 до 6. В ускоренных тестах бюджет 1 включает фиксированные лимиты перебора. |
+| timeout(state, rng), leave(state, seat, rng) | Дополнительные обработчики времени и выхода. |
+| render(root, view, ctx) | Создаёт стол и привязывает ввод. В ctx передаются язык, оформление, угол, активное место, имена, временные настройки и функции send и redraw. |
+| label(action, lang, after) | Подпись в журнале без закрытой информации. |
+| title, variants, seats, options, rules | Названия, доступные режимы и места, параметры и правила для русского и английского интерфейсов. |
+
+Поле turn хранит текущее место. Во время игры winner равен null, у ничьей — −1, в остальных случаях указан номер победителя. Для совместных побед используется winners. Локальное состояние хранится в IndexedDB и меняется в Worker. В сетевой игре проверку хода, броски, раздачу, таймеры и сохранение выполняет сервер. Повтор использует кадры с отдельной проверкой прав просмотра.

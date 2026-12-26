@@ -23,7 +23,9 @@ jobs:
       - name: Test temporary server
         run: |
           VSEM_DB=:memory: node local.js &
-          until curl --silent --fail http://127.0.0.1:4173/api/vsem; do sleep 1; done
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --retry 15 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:4173/api/vsem
           SHOTS=test-results node tests/ui.js
           node tests/multiplayer.js
           node tests/evening.js
@@ -37,3 +39,25 @@ jobs:
             test-results
             dist
 
+  published-entry:
+    # This one-off smoke test is scoped to the migration from the original Pages build.
+    if: github.ref == 'refs/heads/main' && github.event.before == '3ad3102d9f3df1d8fee46dc8c78949e2a00cf68e'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Wait for Pages propagation
+        run: |
+          for attempt in {1..40}; do
+            if curl -fsSL --max-time 8 https://vsemvamdam.github.io/nardy/ | grep -q 'nardy-video-chef.ichefi.chatgpt.site'; then exit 0; fi
+            sleep 8
+          done
+          exit 1
+      - name: Clean browser via Pages
+        run: ENTRY=pages SHOTS=live-check node tests/public.js
