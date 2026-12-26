@@ -8,6 +8,7 @@ export function activeCall(r,id,now){
  return member?.call && r.seats.includes(id) && now-member.callAt<ttl ? member.call : null
 }
 export async function iceServers(env,id,now){
+ if(!env.ICE_SERVERS_JSON&&env.defaultIce)return env.defaultIce()
  const config=env.ICE_SERVERS_JSON?JSON.parse(env.ICE_SERVERS_JSON):[{urls:'stun:stun.cloudflare.com:3478'}]
  check(Array.isArray(config))
  return Promise.all(config.map(async server=>{

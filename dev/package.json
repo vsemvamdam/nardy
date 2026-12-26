@@ -2,7 +2,7 @@
   "name": "nardy",
   "private": true,
   "scripts": {
-    "build": "node build.js && cp dist/index.html ../index.html",
+    "build": "node build.js && cp dist/index.html ../legacy.html",
     "test": "node test/engine.test.js && N=40 N4=10 node test/bot.test.js"
   },
   "dependencies": { "peerjs": "1.5.5" },

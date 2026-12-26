@@ -22,3 +22,12 @@ if(!code.includes('clubHTML')){
  fs.writeFileSync(worker,code)
 }
 fs.copyFileSync('hosting/server.d.mts',path.join(dest,'server.d.mts'))
+const oldIce=path.join(base,'app/api/ice/route.ts'),relay=path.join(base,'lib/legacy-ice.ts')
+if(!fs.existsSync(relay)){
+ const existing=fs.readFileSync(oldIce,'utf8')
+ const signing=existing.slice(existing.indexOf('    // Public static-auth'),existing.indexOf('  } catch'))
+ if(!signing.includes('iceServers: ['))throw Error('Review existing ICE configuration')
+ fs.writeFileSync(relay,'export async function legacyIce() {\n'+signing.replace('return json({ iceServers: [','return [').replace('] });','];')+'}\n')
+ fs.writeFileSync(oldIce,'import { legacyIce } from "@/lib/legacy-ice";\n'+existing.replace(signing,'    return json({ iceServers: await legacyIce() });\n').replace('return json({ iceServers: JSON.parse(custom) });','return json({ iceServers: JSON.parse(custom).filter((entry: { sharedSecret?: string }) => !entry.sharedSecret) });'))
+}
+fs.copyFileSync('hosting/stage.mjs',path.join(base,'tests/vsem.test.mjs'))

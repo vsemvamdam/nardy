@@ -24,6 +24,7 @@ const req=async(token,op,data={})=>{
 }
 for(const id of ['nardy','chess','checkers','poker','durak','domino','sea','pool']){
  const {code}=await req('1','create',{id,opts:{n:2}})
+ if(id==='chess')assert.ok((await req('1','ice',{code})).some(x=>String(x.urls).includes('turn:')))
  await req('2','join',{code})
  await req('3','join',{code,watch:true})
  await req('1','ready',{code,match:null})

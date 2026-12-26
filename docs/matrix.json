@@ -1,7 +1,7 @@
 {
   "seed": 371102,
   "budgetMs": 1,
-  "elapsedMs": 3868,
+  "elapsedMs": 3899,
   "cells": 96,
   "games": 192,
   "mixedGames": 48,
@@ -10,11 +10,11 @@
     1
   ],
   "stats": {
-    "moves": 25725,
+    "moves": 25714,
     "projections": 72553,
     "replayChecks": 72553,
     "hiddenChanges": 72553,
-    "restores": 2968,
+    "restores": 2967,
     "duplicateResultsBlocked": 240
   },
   "matrix": [
@@ -54,12 +54,12 @@
       "level": 3,
       "first": {
         "seed": 371108,
-        "moves": 324,
-        "winner": 1
+        "moves": 321,
+        "winner": 0
       },
       "rematch": {
         "seed": 371109,
-        "moves": 335,
+        "moves": 327,
         "winner": 1
       }
     },
